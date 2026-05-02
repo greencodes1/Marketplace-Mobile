@@ -29,10 +29,7 @@ function RootLayoutNav() {
       <Stack.Screen
         name="profile/[id]"
         options={{
-          headerShown: true,
-          headerTitle: "",
-          headerTransparent: true,
-          headerBackTitle: "",
+          headerShown: false,
           presentation: "card",
         }}
       />

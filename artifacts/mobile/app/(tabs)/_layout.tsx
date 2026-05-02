@@ -96,7 +96,6 @@ function ClassicTabLayout() {
             ) : (
               <Feather name="inbox" size={22} color={color} />
             ),
-          tabBarBadge: 3,
           tabBarBadgeStyle: { backgroundColor: colors.primary },
         }}
       />

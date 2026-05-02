@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IntentBadge } from "@/components/IntentBadge";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { INCOMING_REQUESTS } from "@/data/mockProfiles";
+import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
 function timeAgo(iso: string) {
@@ -30,27 +31,26 @@ type Tab = "pending" | "matched";
 export default function RequestsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { acceptedRequestIds, declinedRequestIds, acceptRequest, declineRequest } = useApp();
   const [requests] = useState(INCOMING_REQUESTS);
-  const [accepted, setAccepted] = useState<string[]>([]);
-  const [declined, setDeclined] = useState<string[]>([]);
   const [tab, setTab] = useState<Tab>("pending");
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 84);
 
   const pending = requests.filter(
-    (r) => !accepted.includes(r.id) && !declined.includes(r.id)
+    (r) => !acceptedRequestIds.includes(r.id) && !declinedRequestIds.includes(r.id)
   );
-  const matched = requests.filter((r) => accepted.includes(r.id));
+  const matched = requests.filter((r) => acceptedRequestIds.includes(r.id));
 
   function handleAccept(id: string) {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setAccepted((prev) => [...prev, id]);
+    acceptRequest(id);
   }
 
   function handleDecline(id: string) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setDeclined((prev) => [...prev, id]);
+    declineRequest(id);
   }
 
   const shown = tab === "pending" ? pending : matched;

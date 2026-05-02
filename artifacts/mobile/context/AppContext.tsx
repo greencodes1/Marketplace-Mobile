@@ -46,6 +46,10 @@ interface AppContextType {
   updateUser: (partial: Partial<UserProfile>) => Promise<void>;
   isLoaded: boolean;
   resetApp: () => Promise<void>;
+  acceptedRequestIds: string[];
+  declinedRequestIds: string[];
+  acceptRequest: (id: string) => void;
+  declineRequest: (id: string) => void;
 }
 
 const AppContext = createContext<AppContextType>({
@@ -53,11 +57,17 @@ const AppContext = createContext<AppContextType>({
   updateUser: async () => {},
   isLoaded: false,
   resetApp: async () => {},
+  acceptedRequestIds: [],
+  declinedRequestIds: [],
+  acceptRequest: () => {},
+  declineRequest: () => {},
 });
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile>(DEFAULT_USER);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [acceptedRequestIds, setAcceptedRequestIds] = useState<string[]>([]);
+  const [declinedRequestIds, setDeclinedRequestIds] = useState<string[]>([]);
 
   useEffect(() => {
     loadUser();
@@ -84,10 +94,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   async function resetApp() {
     await AsyncStorage.removeItem("corridor_user");
     setUser(DEFAULT_USER);
+    setAcceptedRequestIds([]);
+    setDeclinedRequestIds([]);
+  }
+
+  function acceptRequest(id: string) {
+    setAcceptedRequestIds((prev) =>
+      prev.includes(id) ? prev : [...prev, id]
+    );
+  }
+
+  function declineRequest(id: string) {
+    setDeclinedRequestIds((prev) =>
+      prev.includes(id) ? prev : [...prev, id]
+    );
   }
 
   return (
-    <AppContext.Provider value={{ user, updateUser, isLoaded, resetApp }}>
+    <AppContext.Provider
+      value={{
+        user,
+        updateUser,
+        isLoaded,
+        resetApp,
+        acceptedRequestIds,
+        declinedRequestIds,
+        acceptRequest,
+        declineRequest,
+      }}
+    >
       {children}
     </AppContext.Provider>
   );

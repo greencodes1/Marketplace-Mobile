@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { IntentBadge } from "@/components/IntentBadge";
 import { VerificationBadge } from "@/components/VerificationBadge";
-import { MOCK_PROFILES } from "@/data/mockProfiles";
+import { EXT_PROFILES, MOCK_PROFILES } from "@/data/mockProfiles";
 import { useColors } from "@/hooks/useColors";
 
 const INTENT_LABELS: Record<string, string> = {
@@ -43,7 +43,7 @@ export default function ProfileDetailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
 
-  const profile = MOCK_PROFILES.find((p) => p.id === id);
+  const profile = [...MOCK_PROFILES, ...EXT_PROFILES].find((p) => p.id === id);
 
   if (!profile) {
     return (

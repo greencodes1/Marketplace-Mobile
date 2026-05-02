@@ -14,7 +14,7 @@ import {
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MOCK_MATCHES, MOCK_PROFILES } from "@/data/mockProfiles";
+import { EXT_PROFILES, MOCK_MATCHES, MOCK_PROFILES } from "@/data/mockProfiles";
 import { useColors } from "@/hooks/useColors";
 
 interface Message {
@@ -73,9 +73,11 @@ export default function ChatScreen() {
   const [text, setText] = useState("");
 
   const match = MOCK_MATCHES.find((m) => m.profile.id === id);
+  const extProfile = EXT_PROFILES.find((p) => p.id === id);
   const profile =
     match?.profile ||
     MOCK_PROFILES.find((p) => p.id === id) ||
+    (extProfile ? { ...extProfile } : null) ||
     ({ name: "Match", initials: "M", avatarColor: "#2D4A7A" } as any);
 
   useEffect(() => {

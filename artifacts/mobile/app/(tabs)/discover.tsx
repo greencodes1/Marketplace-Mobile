@@ -551,7 +551,6 @@ export default function DiscoverScreen() {
   });
 
   function handleLike(id: string) {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setLikedSet((s) => new Set([...s, id]));
     setDismissed((s) => new Set([...s, id]));
   }

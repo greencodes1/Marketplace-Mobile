@@ -12,7 +12,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { MOCK_MATCHES } from "@/data/mockProfiles";
+import { EXT_PROFILES, INCOMING_REQUESTS, MOCK_MATCHES } from "@/data/mockProfiles";
+import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
 function timeAgo(iso: string) {
@@ -28,22 +29,54 @@ function timeAgo(iso: string) {
 export default function MessagesScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { acceptedRequestIds } = useApp();
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 84);
   const [query, setQuery] = useState("");
 
-  const filtered = MOCK_MATCHES.filter((m) =>
+  const acceptedMatches = acceptedRequestIds
+    .map((rid) => {
+      const req = INCOMING_REQUESTS.find((r) => r.id === rid);
+      if (!req) return null;
+      const extP = EXT_PROFILES.find((p) => p.id === req.fromProfile.id);
+      if (!extP) return null;
+      return {
+        id: `accepted-${rid}`,
+        profile: {
+          id: extP.id,
+          name: extP.name,
+          age: extP.age,
+          location: extP.location,
+          country: extP.country,
+          avatarColor: extP.avatarColor,
+          initials: extP.initials,
+          verificationLevel: extP.verificationLevel,
+        },
+        lastMessage: "You accepted their request. Say hello!",
+        lastMessageAt: new Date().toISOString(),
+        unread: 0,
+      };
+    })
+    .filter(Boolean) as typeof MOCK_MATCHES;
+
+  const existingIds = new Set(MOCK_MATCHES.map((m) => m.profile.id));
+  const newMatches = acceptedMatches.filter(
+    (m) => !existingIds.has(m.profile.id)
+  );
+  const allMatches = [...MOCK_MATCHES, ...newMatches];
+
+  const filtered = allMatches.filter((m) =>
     m.profile.name.toLowerCase().includes(query.toLowerCase())
   );
 
-  const recentMatches = MOCK_MATCHES.slice(0, 5);
+  const recentMatches = allMatches.slice(0, 5);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header */}
       <View style={[styles.header, { paddingTop: topPad + 16, backgroundColor: colors.background }]}>
         <Text style={[styles.title, { color: colors.foreground }]}>Messages</Text>
-        {MOCK_MATCHES.some((m) => m.unread > 0) && (
+        {allMatches.some((m) => m.unread > 0) && (
           <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />
         )}
       </View>
