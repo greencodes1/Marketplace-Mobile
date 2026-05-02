@@ -32,6 +32,9 @@ const TIER_LABELS: Record<string, string> = {
   premium: "Premium — $50/mo",
 };
 
+const SELFIE_CREDIT_COST = 5;
+const ID_CREDIT_COST = 20;
+
 export default function ProfileScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -69,23 +72,45 @@ export default function ProfileScreen() {
 
   function handleVerifySelfie() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
     if (user.verificationLevel !== "basic") {
       Alert.alert("Already verified", "Your selfie verification is complete.");
       return;
     }
+
+    if (user.credits < SELFIE_CREDIT_COST) {
+      Alert.alert(
+        "Not enough credits",
+        `Selfie verification costs ${SELFIE_CREDIT_COST} credits. You have ${user.credits}.\n\nPurchase credits to continue.`,
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Buy credits",
+            onPress: () => router.push("/subscription"),
+          },
+        ]
+      );
+      return;
+    }
+
     Alert.alert(
       "Selfie Verification",
-      "Take a live selfie to confirm:\n\n• You are a real person\n• Your appearance matches your profile\n• Your current location is accurate\n\nThis unlocks 5 more daily requests.",
+      `Verifying your selfie costs ${SELFIE_CREDIT_COST} credits (you have ${user.credits}).\n\nThis confirms:\n• Your appearance matches your profile\n• Your current location\n\nUnlocks 5 more daily requests.`,
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: "Start",
+          text: `Use ${SELFIE_CREDIT_COST} credits`,
           onPress: async () => {
-            await updateUser({ verificationLevel: "selfie" });
-            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            await updateUser({
+              verificationLevel: "selfie",
+              credits: user.credits - SELFIE_CREDIT_COST,
+            });
+            Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Success
+            );
             Alert.alert(
-              "Verified",
-              "Your selfie verification is complete. You now have Selfie Verified status on your profile."
+              "Selfie Verified ✓",
+              "Your selfie verification is complete. Your profile now shows the Selfie Verified badge."
             );
           },
         },
@@ -95,14 +120,19 @@ export default function ProfileScreen() {
 
   function handleVerifyID() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
     if (user.verificationLevel === "id") {
-      Alert.alert("Already verified", "Your government ID verification is complete.");
+      Alert.alert(
+        "Already verified",
+        "Your government ID verification is complete."
+      );
       return;
     }
+
     if (user.subscriptionTier === "free" || user.subscriptionTier === "basic") {
       Alert.alert(
         "Government ID Verification",
-        "ID verification confirms:\n\n• Your legal name and age\n• Gender accuracy\n• Registered address / location\n\nRequires Plus subscription ($25/mo).",
+        "ID verification confirms:\n\n• Legal name and age\n• Gender accuracy\n• Registered address / location\n\nRequires Plus subscription ($25/mo) and credits.",
         [
           { text: "Cancel", style: "cancel" },
           {
@@ -111,26 +141,47 @@ export default function ProfileScreen() {
           },
         ]
       );
-    } else {
+      return;
+    }
+
+    if (user.credits < ID_CREDIT_COST) {
       Alert.alert(
-        "Government ID Verification",
-        "Upload a government-issued ID to verify your location and confirm your gender. This unlocks the ID Verified badge and maximum trust on your profile.",
+        "Not enough credits",
+        `Government ID verification costs ${ID_CREDIT_COST} credits. You have ${user.credits}.\n\nPurchase credits to continue.`,
         [
           { text: "Cancel", style: "cancel" },
           {
-            text: "Upload ID",
-            onPress: async () => {
-              await updateUser({ verificationLevel: "id" });
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              Alert.alert(
-                "ID Verified",
-                "Your government ID verification is complete. You now have the highest trust badge."
-              );
-            },
+            text: "Buy credits",
+            onPress: () => router.push("/subscription"),
           },
         ]
       );
+      return;
     }
+
+    Alert.alert(
+      "Government ID Verification",
+      `Upload a government-issued ID to verify your location and confirm your gender.\n\nCost: ${ID_CREDIT_COST} credits (you have ${user.credits})\n\nUnlocks the highest trust badge on your profile.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: `Use ${ID_CREDIT_COST} credits`,
+          onPress: async () => {
+            await updateUser({
+              verificationLevel: "id",
+              credits: user.credits - ID_CREDIT_COST,
+            });
+            Haptics.notificationAsync(
+              Haptics.NotificationFeedbackType.Success
+            );
+            Alert.alert(
+              "ID Verified ✓",
+              "Your government ID verification is complete. You now have the highest trust badge."
+            );
+          },
+        },
+      ]
+    );
   }
 
   const STATS = [
@@ -151,14 +202,16 @@ export default function ProfileScreen() {
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>Profile</Text>
+        <Text style={[styles.title, { color: colors.foreground }]}>
+          Profile
+        </Text>
         <Pressable
           onPress={() => router.push("/subscription")}
-          style={[styles.upgradeBtn, { backgroundColor: colors.primary }]}
+          style={[styles.creditBtn, { backgroundColor: colors.secondary }]}
         >
-          <Feather name="zap" size={12} color={colors.primaryForeground} />
-          <Text style={[styles.upgradeBtnText, { color: colors.primaryForeground }]}>
-            Get Credits
+          <Feather name="zap" size={12} color="#D4A040" />
+          <Text style={[styles.creditBtnText, { color: colors.foreground }]}>
+            {user.credits} credits
           </Text>
         </Pressable>
       </View>
@@ -170,8 +223,11 @@ export default function ProfileScreen() {
           { paddingBottom: bottomPad, paddingTop: 24 },
         ]}
       >
+        {/* Avatar + name */}
         <View style={styles.profileSection}>
-          <View style={[styles.bigAvatar, { backgroundColor: colors.primary }]}>
+          <View
+            style={[styles.bigAvatar, { backgroundColor: colors.primary }]}
+          >
             <Text style={styles.bigAvatarText}>{initials}</Text>
           </View>
           <Text style={[styles.userName, { color: colors.foreground }]}>
@@ -184,7 +240,9 @@ export default function ProfileScreen() {
               : "Add your location"}
           </Text>
           {user.occupation ? (
-            <Text style={[styles.userSub, { color: colors.mutedForeground }]}>
+            <Text
+              style={[styles.userSub, { color: colors.mutedForeground }]}
+            >
               {user.occupation}
             </Text>
           ) : null}
@@ -194,34 +252,54 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Stats */}
         <View style={styles.statsRow}>
           {STATS.map((stat) => (
             <View
               key={stat.label}
               style={[
                 styles.statCard,
-                { backgroundColor: colors.card, borderColor: colors.border },
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                },
               ]}
             >
               <Feather name={stat.icon} size={16} color={colors.primary} />
-              <Text style={[styles.statValue, { color: colors.foreground }]}>
+              <Text
+                style={[styles.statValue, { color: colors.foreground }]}
+              >
                 {stat.value}
               </Text>
-              <Text style={[styles.statLabel, { color: colors.mutedForeground }]}>
+              <Text
+                style={[
+                  styles.statLabel,
+                  { color: colors.mutedForeground },
+                ]}
+              >
                 {stat.label}
               </Text>
             </View>
           ))}
         </View>
 
+        {/* Bio */}
         {user.bio ? (
           <View
             style={[
               styles.section,
-              { backgroundColor: colors.card, borderColor: colors.border },
+              {
+                backgroundColor: colors.card,
+                borderColor: colors.border,
+              },
             ]}
           >
-            <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
+            <Text
+              style={[
+                styles.sectionTitle,
+                { color: colors.mutedForeground },
+              ]}
+            >
               BIO
             </Text>
             <Text style={[styles.bioText, { color: colors.foreground }]}>
@@ -230,32 +308,52 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
-        {/* Verification section */}
+        {/* Verification */}
         <View
           style={[
             styles.section,
             { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
+          <Text
+            style={[styles.sectionTitle, { color: colors.mutedForeground }]}
+          >
             IDENTITY VERIFICATION
           </Text>
 
-          <Text style={[styles.verifyDesc, { color: colors.mutedForeground }]}>
-            Verification confirms your identity, location, and gender — building trust with potential matches.
+          <Text
+            style={[styles.verifyDesc, { color: colors.mutedForeground }]}
+          >
+            Verification confirms your identity, location, and gender. Credits
+            are required to complete each step.
           </Text>
 
-          {/* Step 1: Phone (complete) */}
+          {/* Step 1: Phone */}
           <View style={[styles.verifyStep, { borderColor: colors.border }]}>
-            <View style={[styles.verifyStepIcon, { backgroundColor: "#E6F4EA" }]}>
-              <Feather name="phone" size={16} color="#38A169" />
+            <View
+              style={[
+                styles.verifyIcon,
+                { backgroundColor: "#E6F4EA" },
+              ]}
+            >
+              <Feather name="phone" size={15} color="#38A169" />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.verifyStepTitle, { color: colors.foreground }]}>
+              <Text
+                style={[
+                  styles.verifyStepTitle,
+                  { color: colors.foreground },
+                ]}
+              >
                 Phone verified
               </Text>
-              <Text style={[styles.verifyStepDesc, { color: colors.mutedForeground }]}>
-                Basic account confirmed
+              <Text
+                style={[
+                  styles.verifyStepDesc,
+                  { color: colors.mutedForeground },
+                ]}
+              >
+                Basic account confirmed · Free
               </Text>
             </View>
             <Feather name="check-circle" size={18} color="#38A169" />
@@ -265,25 +363,42 @@ export default function ProfileScreen() {
           <View style={[styles.verifyStep, { borderColor: colors.border }]}>
             <View
               style={[
-                styles.verifyStepIcon,
+                styles.verifyIcon,
                 {
                   backgroundColor:
-                    user.verificationLevel !== "basic" ? "#E6F4EA" : "#FFF0EB",
+                    user.verificationLevel !== "basic"
+                      ? "#E6F4EA"
+                      : "#FFF0EB",
                 },
               ]}
             >
               <Feather
                 name="camera"
-                size={16}
-                color={user.verificationLevel !== "basic" ? "#38A169" : colors.primary}
+                size={15}
+                color={
+                  user.verificationLevel !== "basic" ? "#38A169" : colors.primary
+                }
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.verifyStepTitle, { color: colors.foreground }]}>
+              <Text
+                style={[
+                  styles.verifyStepTitle,
+                  { color: colors.foreground },
+                ]}
+              >
                 Selfie verification
               </Text>
-              <Text style={[styles.verifyStepDesc, { color: colors.mutedForeground }]}>
-                Confirms your appearance and current location
+              <Text
+                style={[
+                  styles.verifyStepDesc,
+                  { color: colors.mutedForeground },
+                ]}
+              >
+                Confirms appearance &amp; location ·{" "}
+                <Text style={{ color: colors.accent, fontFamily: "Inter_600SemiBold" }}>
+                  {SELFIE_CREDIT_COST} credits
+                </Text>
               </Text>
             </View>
             {user.verificationLevel !== "basic" ? (
@@ -291,20 +406,28 @@ export default function ProfileScreen() {
             ) : (
               <Pressable
                 onPress={handleVerifySelfie}
-                style={[styles.verifyBtn, { backgroundColor: colors.primary }]}
+                style={[
+                  styles.verifyBtn,
+                  { backgroundColor: colors.primary },
+                ]}
               >
-                <Text style={[styles.verifyBtnText, { color: colors.primaryForeground }]}>
+                <Text
+                  style={[
+                    styles.verifyBtnText,
+                    { color: colors.primaryForeground },
+                  ]}
+                >
                   Verify
                 </Text>
               </Pressable>
             )}
           </View>
 
-          {/* Step 3: Government ID */}
+          {/* Step 3: Gov ID */}
           <View style={[styles.verifyStep, { borderColor: colors.border }]}>
             <View
               style={[
-                styles.verifyStepIcon,
+                styles.verifyIcon,
                 {
                   backgroundColor:
                     user.verificationLevel === "id" ? "#E6F4EA" : "#EBF4FF",
@@ -313,16 +436,31 @@ export default function ProfileScreen() {
             >
               <Feather
                 name="shield"
-                size={16}
-                color={user.verificationLevel === "id" ? "#38A169" : "#2B6CB0"}
+                size={15}
+                color={
+                  user.verificationLevel === "id" ? "#38A169" : "#2B6CB0"
+                }
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.verifyStepTitle, { color: colors.foreground }]}>
+              <Text
+                style={[
+                  styles.verifyStepTitle,
+                  { color: colors.foreground },
+                ]}
+              >
                 Government ID
               </Text>
-              <Text style={[styles.verifyStepDesc, { color: colors.mutedForeground }]}>
-                Confirms legal name, gender, and registered address
+              <Text
+                style={[
+                  styles.verifyStepDesc,
+                  { color: colors.mutedForeground },
+                ]}
+              >
+                Confirms gender &amp; address · Plus subscription +{" "}
+                <Text style={{ color: colors.accent, fontFamily: "Inter_600SemiBold" }}>
+                  {ID_CREDIT_COST} credits
+                </Text>
               </Text>
             </View>
             {user.verificationLevel === "id" ? (
@@ -335,8 +473,11 @@ export default function ProfileScreen() {
                   { backgroundColor: "#EBF4FF" },
                 ]}
               >
-                <Text style={[styles.verifyBtnText, { color: "#2B6CB0" }]}>
-                  {user.subscriptionTier === "plus" || user.subscriptionTier === "premium"
+                <Text
+                  style={[styles.verifyBtnText, { color: "#2B6CB0" }]}
+                >
+                  {user.subscriptionTier === "plus" ||
+                  user.subscriptionTier === "premium"
                     ? "Verify"
                     : "Plus"}
                 </Text>
@@ -352,7 +493,9 @@ export default function ProfileScreen() {
             { backgroundColor: colors.card, borderColor: colors.border },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>
+          <Text
+            style={[styles.sectionTitle, { color: colors.mutedForeground }]}
+          >
             SUBSCRIPTION
           </Text>
           <View style={styles.tierRow}>
@@ -372,12 +515,24 @@ export default function ProfileScreen() {
           {user.subscriptionTier === "free" && (
             <Pressable
               onPress={() => router.push("/subscription")}
-              style={[styles.upgradeRow, { backgroundColor: colors.secondary }]}
+              style={[
+                styles.upgradeRow,
+                { backgroundColor: colors.secondary },
+              ]}
             >
-              <Text style={[styles.upgradeRowText, { color: colors.primary }]}>
-                Upgrade for more daily requests and advanced filters
+              <Text
+                style={[
+                  styles.upgradeRowText,
+                  { color: colors.primary },
+                ]}
+              >
+                Upgrade for more requests and advanced filters
               </Text>
-              <Feather name="chevron-right" size={14} color={colors.primary} />
+              <Feather
+                name="chevron-right"
+                size={14}
+                color={colors.primary}
+              />
             </Pressable>
           )}
         </View>
@@ -411,7 +566,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.3,
   },
-  upgradeBtn: {
+  creditBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
@@ -419,17 +574,11 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  upgradeBtnText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  content: {
-    paddingHorizontal: 16,
-    gap: 14,
-  },
+  creditBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  content: { paddingHorizontal: 16, gap: 14 },
   profileSection: {
     alignItems: "center",
-    gap: 6,
+    gap: 5,
     paddingVertical: 8,
   },
   bigAvatar: {
@@ -450,10 +599,7 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.3,
   },
-  userSub: {
-    fontSize: 14,
-    fontFamily: "Inter_400Regular",
-  },
+  userSub: { fontSize: 14, fontFamily: "Inter_400Regular" },
   profileBadges: {
     flexDirection: "row",
     gap: 8,
@@ -461,10 +607,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginTop: 4,
   },
-  statsRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
+  statsRow: { flexDirection: "row", gap: 10 },
   statCard: {
     flex: 1,
     alignItems: "center",
@@ -473,10 +616,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  statValue: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-  },
+  statValue: { fontSize: 20, fontFamily: "Inter_700Bold" },
   statLabel: {
     fontSize: 11,
     fontFamily: "Inter_500Medium",
@@ -507,10 +647,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    paddingVertical: 10,
+    paddingTop: 10,
     borderTopWidth: 1,
   },
-  verifyStepIcon: {
+  verifyIcon: {
     width: 38,
     height: 38,
     borderRadius: 19,
@@ -534,24 +674,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexShrink: 0,
   },
-  verifyBtnText: {
-    fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
-  },
-  tierRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  tierDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-  },
-  tierText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
+  verifyBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  tierRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  tierDot: { width: 10, height: 10, borderRadius: 5 },
+  tierText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   upgradeRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -575,8 +701,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 8,
   },
-  resetText: {
-    fontSize: 14,
-    fontFamily: "Inter_500Medium",
-  },
+  resetText: { fontSize: 14, fontFamily: "Inter_500Medium" },
 });

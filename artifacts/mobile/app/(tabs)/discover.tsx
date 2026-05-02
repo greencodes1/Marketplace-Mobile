@@ -1,6 +1,5 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useRef, useState } from "react";
 import {
@@ -9,6 +8,7 @@ import {
   PanResponder,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -21,195 +21,251 @@ import { MOCK_PROFILES, MockProfile } from "@/data/mockProfiles";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-const { width: SW, height: SH } = Dimensions.get("window");
-const CARD_W = SW - 32;
-const CARD_H = Math.min(SH * 0.6, 500);
-const SWIPE_THRESHOLD = SW * 0.28;
+const { width: SW } = Dimensions.get("window");
+const SWIPE_THRESHOLD = SW * 0.3;
 
-interface CardProps {
+const FILTERS = [
+  { value: "all", label: "All" },
+  { value: "marriage", label: "Marriage" },
+  { value: "long-term", label: "Long-term" },
+  { value: "dating", label: "Dating" },
+  { value: "friendship", label: "Friendship" },
+];
+
+interface FeedCardProps {
   profile: MockProfile;
-  stackDepth: number;
-  isTop: boolean;
-  onSwipeLeft: () => void;
-  onSwipeRight: () => void;
+  onLike: () => void;
+  onPass: () => void;
   onPress: () => void;
 }
 
-function SwipeCard({ profile, stackDepth, isTop, onSwipeLeft, onSwipeRight, onPress }: CardProps) {
+function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
   const colors = useColors();
-  const pan = useRef(new Animated.ValueXY()).current;
-  const touchRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const pan = useRef(new Animated.Value(0)).current;
+  const touchStartRef = useRef({ x: 0, y: 0, t: 0 });
 
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => isTop,
+      onStartShouldSetPanResponder: () => false,
       onMoveShouldSetPanResponder: (_, g) =>
-        isTop && (Math.abs(g.dx) > 6 || Math.abs(g.dy) > 6),
+        Math.abs(g.dx) > Math.abs(g.dy) * 1.3 && Math.abs(g.dx) > 12,
       onPanResponderGrant: (e) => {
-        touchRef.current = {
+        touchStartRef.current = {
           x: e.nativeEvent.pageX,
           y: e.nativeEvent.pageY,
           t: Date.now(),
         };
       },
-      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
+      onPanResponderMove: Animated.event([null, { dx: pan }], {
         useNativeDriver: false,
       }),
-      onPanResponderRelease: (_, g) => {
-        const tap =
-          touchRef.current &&
-          Math.abs(g.dx) < 10 &&
-          Math.abs(g.dy) < 10 &&
-          Date.now() - touchRef.current.t < 250;
+      onPanResponderRelease: (e, g) => {
+        const elapsed = Date.now() - touchStartRef.current.t;
+        const isTap =
+          Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8 && elapsed < 260;
 
-        if (tap) {
-          Animated.spring(pan, {
-            toValue: { x: 0, y: 0 },
-            useNativeDriver: false,
-            friction: 7,
-          }).start();
+        if (isTap) {
+          pan.setValue(0);
           onPress();
           return;
         }
 
         if (g.dx > SWIPE_THRESHOLD) {
           Animated.timing(pan, {
-            toValue: { x: SW * 1.5, y: g.dy },
-            duration: 180,
+            toValue: SW * 1.3,
+            duration: 190,
             useNativeDriver: false,
-          }).start(() => {
-            pan.setValue({ x: 0, y: 0 });
-            onSwipeRight();
-          });
+          }).start(onLike);
         } else if (g.dx < -SWIPE_THRESHOLD) {
           Animated.timing(pan, {
-            toValue: { x: -SW * 1.5, y: g.dy },
-            duration: 180,
+            toValue: -SW * 1.3,
+            duration: 190,
             useNativeDriver: false,
-          }).start(() => {
-            pan.setValue({ x: 0, y: 0 });
-            onSwipeLeft();
-          });
+          }).start(onPass);
         } else {
           Animated.spring(pan, {
-            toValue: { x: 0, y: 0 },
+            toValue: 0,
             useNativeDriver: false,
-            friction: 5,
-            tension: 60,
+            friction: 6,
+            tension: 80,
           }).start();
         }
       },
     })
   ).current;
 
-  const rotate = pan.x.interpolate({
+  const rotate = pan.interpolate({
     inputRange: [-SW / 2, 0, SW / 2],
-    outputRange: ["-12deg", "0deg", "12deg"],
+    outputRange: ["-3deg", "0deg", "3deg"],
     extrapolate: "clamp",
   });
 
-  const likeOpacity = pan.x.interpolate({
-    inputRange: [20, SWIPE_THRESHOLD * 0.7],
+  const likeOpacity = pan.interpolate({
+    inputRange: [16, SWIPE_THRESHOLD * 0.55],
     outputRange: [0, 1],
     extrapolate: "clamp",
   });
 
-  const passOpacity = pan.x.interpolate({
-    inputRange: [-SWIPE_THRESHOLD * 0.7, -20],
+  const passOpacity = pan.interpolate({
+    inputRange: [-SWIPE_THRESHOLD * 0.55, -16],
     outputRange: [1, 0],
     extrapolate: "clamp",
   });
 
-  const cardStyle = isTop
-    ? {
-        transform: [{ translateX: pan.x }, { translateY: pan.y }, { rotate }],
-        zIndex: 10,
-      }
-    : {
-        transform: [
-          { scale: 1 - stackDepth * 0.045 },
-          { translateY: stackDepth * 14 },
-        ],
-        zIndex: 10 - stackDepth,
-      };
+  const [originCity] = profile.corridor.split("→");
+  const destCity = profile.corridor.split("→")[1]?.trim() ?? "";
 
   return (
     <Animated.View
-      {...(isTop ? panResponder.panHandlers : {})}
+      {...panResponder.panHandlers}
       style={[
         styles.card,
         {
-          width: CARD_W,
-          height: CARD_H,
           backgroundColor: colors.card,
           borderColor: colors.border,
+          transform: [{ translateX: pan }, { rotate }],
         },
-        cardStyle,
       ]}
     >
-      {/* Photo area */}
-      <View style={[styles.photoArea, { backgroundColor: profile.avatarColor }]}>
-        {/* Corridor pill top left */}
-        <View style={styles.corridorPill}>
-          <Feather name="navigation" size={10} color="rgba(255,255,255,0.9)" />
-          <Text style={styles.corridorPillText}>{profile.corridor}</Text>
+      {/* ── LEFT corridor section ── */}
+      <View style={[styles.cardLeft, { backgroundColor: profile.avatarColor }]}>
+        {/* Avatar circle */}
+        <View style={styles.avatarCircle}>
+          <Text style={styles.avatarInitials}>{profile.initials}</Text>
         </View>
 
-        {/* Big initials */}
-        <Text style={styles.bigInitials}>{profile.initials}</Text>
-
-        {/* Dark gradient at bottom of photo */}
-        <LinearGradient
-          colors={["transparent", "rgba(0,0,0,0.75)"]}
-          style={styles.photoGradient}
-        />
-
-        {/* Name + location overlay */}
-        <View style={styles.nameOverlay}>
-          <View style={styles.nameRow}>
-            <Text style={styles.cardName} numberOfLines={1}>
-              {profile.name}, {profile.age}
-            </Text>
-            <VerificationBadge level={profile.verificationLevel} compact />
-          </View>
-          <Text style={styles.cardSub} numberOfLines={1}>
-            {profile.location}, {profile.country} · {profile.occupation}
-          </Text>
+        {/* Journey path visualization */}
+        <View style={styles.pathRow}>
+          <View style={[styles.pathDot, styles.pathDotOrigin]} />
+          <View style={styles.pathLine} />
+          <Feather name="navigation" size={8} color="rgba(255,255,255,0.9)" />
         </View>
 
-        {/* LIKE / PASS labels */}
-        {isTop && (
-          <>
-            <Animated.View
-              style={[styles.swipeLabel, styles.likeLabel, { opacity: likeOpacity }]}
-            >
-              <Text style={styles.likeLabelText}>LIKE</Text>
-            </Animated.View>
-            <Animated.View
-              style={[styles.swipeLabel, styles.passLabel, { opacity: passOpacity }]}
-            >
-              <Text style={styles.passLabelText}>PASS</Text>
-            </Animated.View>
-          </>
-        )}
-      </View>
-
-      {/* Footer */}
-      <View style={styles.cardFooter}>
-        <View style={styles.footerBadges}>
-          <IntentBadge intent={profile.intent} />
-          {profile.languages.slice(0, 2).map((lang) => (
-            <View key={lang} style={[styles.langChip, { backgroundColor: colors.muted }]}>
-              <Text style={[styles.langChipText, { color: colors.mutedForeground }]}>
-                {lang}
-              </Text>
-            </View>
-          ))}
-        </View>
-        <Text style={[styles.footerBio, { color: colors.mutedForeground }]} numberOfLines={2}>
-          {profile.bio}
+        {/* Origin → Destination */}
+        <Text style={styles.originText} numberOfLines={1}>
+          {originCity.trim()}
+        </Text>
+        <Text style={styles.arrowText}>↓</Text>
+        <Text style={styles.destText} numberOfLines={2}>
+          {destCity}
         </Text>
       </View>
+
+      {/* ── RIGHT content section ── */}
+      <View style={styles.cardRight}>
+        {/* Name + verification */}
+        <View style={styles.nameRow}>
+          <Text
+            style={[styles.cardName, { color: colors.foreground }]}
+            numberOfLines={1}
+          >
+            {profile.name}, {profile.age}
+          </Text>
+          <VerificationBadge level={profile.verificationLevel} compact />
+        </View>
+
+        {/* Occupation */}
+        <Text
+          style={[styles.cardOccupation, { color: colors.mutedForeground }]}
+          numberOfLines={1}
+        >
+          {profile.occupation}
+        </Text>
+
+        {/* Badges */}
+        <View style={styles.badgeRow}>
+          <IntentBadge intent={profile.intent} />
+          {profile.religion ? (
+            <View
+              style={[styles.chip, { backgroundColor: colors.secondary }]}
+            >
+              <Text
+                style={[styles.chipText, { color: colors.mutedForeground }]}
+              >
+                {profile.religion}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Bio */}
+        <Text
+          style={[styles.cardBio, { color: colors.mutedForeground }]}
+          numberOfLines={2}
+        >
+          {profile.bio}
+        </Text>
+
+        {/* Actions */}
+        <View style={styles.cardActions}>
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation?.();
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              Animated.timing(pan, {
+                toValue: SW * 1.3,
+                duration: 190,
+                useNativeDriver: false,
+              }).start(onLike);
+            }}
+            style={[
+              styles.actionBtn,
+              styles.likeBtn,
+              { backgroundColor: "#FFF0EB" },
+            ]}
+          >
+            <Feather name="heart" size={13} color="#C4562F" />
+            <Text style={[styles.actionBtnText, { color: "#C4562F" }]}>
+              Like
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={(e) => {
+              e.stopPropagation?.();
+              router.push(`/request/${profile.id}`);
+            }}
+            style={[
+              styles.actionBtn,
+              { backgroundColor: colors.secondary },
+            ]}
+          >
+            <Feather name="zap" size={13} color="#D4A040" />
+            <Text style={[styles.actionBtnText, { color: colors.foreground }]}>
+              Request
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {/* ── Swipe overlays ── */}
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.swipeOverlay,
+          { backgroundColor: "rgba(196,86,47,0.1)", opacity: likeOpacity },
+        ]}
+      >
+        <View style={[styles.swipeLabelBox, { borderColor: "#C4562F" }]}>
+          <Text style={[styles.swipeLabelText, { color: "#C4562F" }]}>
+            LIKE
+          </Text>
+        </View>
+      </Animated.View>
+
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.swipeOverlay,
+          styles.swipeOverlayRight,
+          { backgroundColor: "rgba(200,50,50,0.08)", opacity: passOpacity },
+        ]}
+      >
+        <View style={[styles.swipeLabelBox, { borderColor: "#E53E3E" }]}>
+          <Text style={[styles.swipeLabelText, { color: "#E53E3E" }]}>
+            PASS
+          </Text>
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -218,46 +274,58 @@ export default function DiscoverScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { user } = useApp();
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [likedCount, setLikedCount] = useState(0);
+  const [filter, setFilter] = useState("all");
+  const [dismissed, setDismissed] = useState<Set<string>>(new Set());
+  const [likedSet, setLikedSet] = useState<Set<string>>(new Set());
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
-  const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0);
+  const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 84);
 
-  const profiles = MOCK_PROFILES;
-  const visible = profiles.slice(currentIndex, currentIndex + 3);
-  const topProfile = visible[0];
+  const displayed = MOCK_PROFILES.filter((p) => {
+    if (dismissed.has(p.id)) return false;
+    if (filter === "all") return true;
+    return p.intent === filter;
+  });
 
-  function handleSwipeLeft() {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setCurrentIndex((i) => i + 1);
+  function handleLike(id: string) {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setLikedSet((s) => new Set([...s, id]));
+    setDismissed((s) => new Set([...s, id]));
   }
 
-  function handleSwipeRight() {
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setLikedCount((c) => c + 1);
-    setCurrentIndex((i) => i + 1);
+  function handlePass(id: string) {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setDismissed((s) => new Set([...s, id]));
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      {/* Header */}
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      {/* ── Header ── */}
       <View
         style={[
           styles.header,
           {
             paddingTop: topPad + 14,
             borderBottomColor: colors.border,
+            backgroundColor: colors.background,
           },
         ]}
       >
-        <Text style={[styles.wordmark, { color: colors.primary }]}>Abroad</Text>
+        <View>
+          <Text style={[styles.wordmark, { color: colors.primary }]}>
+            Abroad
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+            {displayed.length} verified{" "}
+            {filter === "all" ? "profiles" : filter} near your corridor
+          </Text>
+        </View>
         <View style={styles.headerRight}>
-          {likedCount > 0 && (
+          {likedSet.size > 0 && (
             <View style={[styles.likedPill, { backgroundColor: "#FFF0EB" }]}>
-              <Feather name="heart" size={12} color={colors.primary} />
-              <Text style={[styles.likedPillText, { color: colors.primary }]}>
-                {likedCount}
+              <Feather name="heart" size={11} color="#C4562F" />
+              <Text style={[styles.likedPillText, { color: "#C4562F" }]}>
+                {likedSet.size}
               </Text>
             </View>
           )}
@@ -265,7 +333,7 @@ export default function DiscoverScreen() {
             onPress={() => router.push("/subscription")}
             style={[styles.creditBtn, { backgroundColor: colors.secondary }]}
           >
-            <Feather name="zap" size={12} color={colors.accent} />
+            <Feather name="zap" size={12} color="#D4A040" />
             <Text style={[styles.creditBtnText, { color: colors.foreground }]}>
               {user.credits}
             </Text>
@@ -273,100 +341,109 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {/* Card stack */}
-      <View style={styles.cardArea}>
-        {visible.length === 0 ? (
-          <View
+      {/* ── Filter tabs ── */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={[styles.filterBar, { borderBottomColor: colors.border }]}
+        contentContainerStyle={styles.filterContent}
+      >
+        {FILTERS.map((f) => (
+          <Pressable
+            key={f.value}
+            onPress={() => setFilter(f.value)}
             style={[
-              styles.emptyCard,
+              styles.filterChip,
               {
-                width: CARD_W,
-                height: CARD_H,
-                backgroundColor: colors.card,
-                borderColor: colors.border,
+                backgroundColor:
+                  filter === f.value ? colors.primary : colors.secondary,
+                borderColor:
+                  filter === f.value ? colors.primary : colors.border,
               },
             ]}
           >
-            <Feather name="refresh-cw" size={28} color={colors.mutedForeground} />
+            <Text
+              style={[
+                styles.filterChipText,
+                {
+                  color:
+                    filter === f.value
+                      ? colors.primaryForeground
+                      : colors.mutedForeground,
+                },
+              ]}
+            >
+              {f.label}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {/* ── Feed ── */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
+          styles.feed,
+          { paddingBottom: bottomPad + 16 },
+        ]}
+      >
+        {displayed.length === 0 && (
+          <View style={styles.empty}>
+            <Feather
+              name="users"
+              size={28}
+              color={colors.mutedForeground}
+            />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-              You've seen everyone
+              No profiles here yet
             </Text>
-            <Text style={[styles.emptyDesc, { color: colors.mutedForeground }]}>
-              New verified members are added regularly
+            <Text
+              style={[styles.emptyDesc, { color: colors.mutedForeground }]}
+            >
+              Try a different filter or check back later
             </Text>
-          </View>
-        ) : (
-          <View style={{ width: CARD_W, height: CARD_H + 40 }}>
-            {[...visible].reverse().map((profile) => {
-              const stackDepth = visible.indexOf(profile);
-              return (
-                <SwipeCard
-                  key={profile.id}
-                  profile={profile}
-                  stackDepth={stackDepth}
-                  isTop={stackDepth === 0}
-                  onSwipeLeft={handleSwipeLeft}
-                  onSwipeRight={handleSwipeRight}
-                  onPress={() => router.push(`/profile/${profile.id}`)}
-                />
-              );
-            })}
           </View>
         )}
-      </View>
 
-      {/* Action buttons */}
-      {topProfile && (
-        <View style={[styles.actions, { paddingBottom: Math.max(bottomPad + 8, 16) }]}>
+        {displayed.map((profile) => (
+          <FeedCard
+            key={profile.id}
+            profile={profile}
+            onLike={() => handleLike(profile.id)}
+            onPass={() => handlePass(profile.id)}
+            onPress={() => router.push(`/profile/${profile.id}`)}
+          />
+        ))}
+
+        {displayed.length > 0 && dismissed.size > 0 && (
           <Pressable
-            onPress={handleSwipeLeft}
+            onPress={() => {
+              setDismissed(new Set());
+              setLikedSet(new Set());
+            }}
             style={[
-              styles.actionBtn,
-              { borderColor: colors.border, backgroundColor: colors.card },
+              styles.resetBtn,
+              { backgroundColor: colors.secondary, borderColor: colors.border },
             ]}
           >
-            <Feather name="x" size={22} color="#999" />
+            <Feather name="refresh-cw" size={14} color={colors.mutedForeground} />
+            <Text
+              style={[styles.resetText, { color: colors.mutedForeground }]}
+            >
+              Start over
+            </Text>
           </Pressable>
-          <Pressable
-            onPress={() => router.push(`/profile/${topProfile.id}`)}
-            style={[
-              styles.actionBtnSm,
-              { borderColor: colors.border, backgroundColor: colors.card },
-            ]}
-          >
-            <Feather name="info" size={16} color={colors.mutedForeground} />
-          </Pressable>
-          <Pressable
-            onPress={handleSwipeRight}
-            style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-          >
-            <Feather name="heart" size={22} color="#FFFFFF" />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push(`/request/${topProfile.id}`)}
-            style={[styles.actionBtnSm, { backgroundColor: colors.accent }]}
-          >
-            <Feather name="zap" size={16} color="#FFFFFF" />
-          </Pressable>
-        </View>
-      )}
-
-      {topProfile && (
-        <Text
-          style={[styles.hint, { color: colors.mutedForeground, marginBottom: Math.max(bottomPad, 4) + 4 }]}
-        >
-          Swipe free · Zap sends a priority request
-        </Text>
-      )}
+        )}
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  screen: { flex: 1 },
   header: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
     paddingHorizontal: 20,
     paddingBottom: 12,
@@ -377,11 +454,12 @@ const styles = StyleSheet.create({
     fontFamily: "Inter_700Bold",
     letterSpacing: -0.3,
   },
-  headerRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  subtitle: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
   },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   likedPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -390,10 +468,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 20,
   },
-  likedPillText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
+  likedPillText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   creditBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -402,189 +477,197 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  creditBtnText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+  creditBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  filterBar: { borderBottomWidth: 1, flexGrow: 0 },
+  filterContent: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    gap: 8,
+    flexDirection: "row",
   },
-  cardArea: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  card: {
-    position: "absolute",
-    left: 0,
-    top: 0,
+  filterChip: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
     borderRadius: 20,
     borderWidth: 1,
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
   },
-  photoArea: {
-    flex: 1,
+  filterChipText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  feed: { paddingTop: 12, gap: 2 },
+  card: {
+    flexDirection: "row",
+    marginHorizontal: 16,
+    marginVertical: 6,
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: "hidden",
+    height: 176,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  cardLeft: {
+    width: 112,
     alignItems: "center",
     justifyContent: "center",
-    position: "relative",
-  },
-  corridorPill: {
-    position: "absolute",
-    top: 14,
-    left: 14,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    backgroundColor: "rgba(0,0,0,0.35)",
+    paddingVertical: 14,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 20,
+    gap: 4,
   },
-  corridorPillText: {
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
+  avatarCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  avatarInitials: {
+    fontSize: 18,
+    fontFamily: "Inter_700Bold",
     color: "#FFFFFF",
   },
-  bigInitials: {
-    fontSize: 72,
-    fontFamily: "Inter_700Bold",
-    color: "rgba(255,255,255,0.75)",
-  },
-  photoGradient: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 140,
-  },
-  nameOverlay: {
-    position: "absolute",
-    bottom: 16,
-    left: 16,
-    right: 16,
+  pathRow: {
+    flexDirection: "row",
+    alignItems: "center",
     gap: 3,
+    marginBottom: 2,
+  },
+  pathDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+  },
+  pathDotOrigin: { backgroundColor: "rgba(255,255,255,0.7)" },
+  pathLine: {
+    width: 20,
+    height: 1.5,
+    backgroundColor: "rgba(255,255,255,0.35)",
+  },
+  originText: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.95)",
+    textAlign: "center",
+  },
+  arrowText: {
+    fontSize: 10,
+    color: "rgba(255,255,255,0.5)",
+  },
+  destText: {
+    fontSize: 9,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.75)",
+    textAlign: "center",
+    lineHeight: 13,
+  },
+  cardRight: {
+    flex: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    justifyContent: "space-between",
   },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-  },
-  cardName: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    color: "#FFFFFF",
-    flex: 1,
-  },
-  cardSub: {
-    fontSize: 13,
-    fontFamily: "Inter_400Regular",
-    color: "rgba(255,255,255,0.8)",
-  },
-  swipeLabel: {
-    position: "absolute",
-    top: 24,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 8,
-    borderWidth: 3,
-  },
-  likeLabel: {
-    right: 20,
-    borderColor: "#C4562F",
-    transform: [{ rotate: "15deg" }],
-  },
-  passLabel: {
-    left: 20,
-    borderColor: "#E53E3E",
-    transform: [{ rotate: "-15deg" }],
-  },
-  likeLabelText: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-    color: "#C4562F",
-    letterSpacing: 2,
-  },
-  passLabelText: {
-    fontSize: 20,
-    fontFamily: "Inter_700Bold",
-    color: "#E53E3E",
-    letterSpacing: 2,
-  },
-  cardFooter: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
     gap: 6,
   },
-  footerBadges: {
-    flexDirection: "row",
-    gap: 7,
-    flexWrap: "wrap",
+  cardName: {
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+    flex: 1,
   },
-  langChip: {
-    paddingHorizontal: 8,
+  cardOccupation: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
+  },
+  badgeRow: {
+    flexDirection: "row",
+    gap: 6,
+    flexWrap: "wrap",
+    marginTop: 5,
+  },
+  chip: {
+    paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6,
   },
-  langChipText: {
+  chipText: { fontSize: 10, fontFamily: "Inter_500Medium" },
+  cardBio: {
     fontSize: 11,
-    fontFamily: "Inter_500Medium",
-  },
-  footerBio: {
-    fontSize: 13,
     fontFamily: "Inter_400Regular",
-    lineHeight: 18,
+    lineHeight: 15,
+    marginTop: 4,
+    flex: 1,
   },
-  actions: {
+  cardActions: {
+    flexDirection: "row",
+    gap: 7,
+    marginTop: 8,
+  },
+  actionBtn: {
+    flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 14,
-    paddingTop: 12,
-    paddingHorizontal: 20,
+    gap: 5,
+    paddingVertical: 7,
+    borderRadius: 9,
   },
-  actionBtn: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    borderWidth: 1.5,
-    alignItems: "center",
+  likeBtn: {},
+  actionBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  swipeOverlay: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: "flex-start",
     justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 2,
+    paddingLeft: 18,
   },
-  actionBtnSm: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    borderWidth: 1.5,
-    alignItems: "center",
-    justifyContent: "center",
+  swipeOverlayRight: {
+    alignItems: "flex-end",
+    paddingLeft: 0,
+    paddingRight: 18,
   },
-  hint: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    textAlign: "center",
+  swipeLabelBox: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 6,
+    borderWidth: 2.5,
   },
-  emptyCard: {
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 12,
-  },
-  emptyTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-  },
-  emptyDesc: {
+  swipeLabelText: {
     fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 2,
+  },
+  empty: {
+    alignItems: "center",
+    paddingVertical: 60,
+    gap: 10,
+    paddingHorizontal: 40,
+  },
+  emptyTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  emptyDesc: {
+    fontSize: 13,
     fontFamily: "Inter_400Regular",
     textAlign: "center",
-    paddingHorizontal: 30,
+    lineHeight: 18,
   },
+  resetBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    marginTop: 8,
+    paddingVertical: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  resetText: { fontSize: 13, fontFamily: "Inter_500Medium" },
 });
