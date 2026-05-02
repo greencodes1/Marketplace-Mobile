@@ -17,3 +17,9 @@ id = "fc8kD9WyVPowO7V7ZQ76j"
 uri = "file://corridor-app.tar.gz"
 type = "unspecified"
 title = "Corridor App — Full Codebase"
+
+[[outputs]]
+id = "o-8_ckpJdzWoyrNv05pQe"
+uri = "file://corridor-src.tar.gz"
+type = "unspecified"
+title = "Corridor App — Source Code (1.6 MB)"
