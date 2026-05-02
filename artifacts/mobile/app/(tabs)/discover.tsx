@@ -756,12 +756,13 @@ const styles = StyleSheet.create({
   creditBtnText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
 
   // Filters
-  filterBar: { borderBottomWidth: 1, flexGrow: 0 },
+  filterBar: { borderBottomWidth: 1, height: 50 },
   filterContent: {
     paddingHorizontal: 16,
-    paddingVertical: 10,
+    paddingVertical: 9,
     gap: 8,
     flexDirection: "row",
+    alignItems: "center",
   },
   filterChip: {
     paddingHorizontal: 14,
