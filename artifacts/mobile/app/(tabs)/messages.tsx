@@ -1,12 +1,13 @@
 import { Feather } from "@expo/vector-icons";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import {
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -29,57 +30,108 @@ export default function MessagesScreen() {
   const insets = useSafeAreaInsets();
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 84);
+  const [query, setQuery] = useState("");
+
+  const filtered = MOCK_MATCHES.filter((m) =>
+    m.profile.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const recentMatches = MOCK_MATCHES.slice(0, 5);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topPad + 16,
-            backgroundColor: colors.background,
-            borderBottomColor: colors.border,
-          },
-        ]}
-      >
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: topPad + 16, backgroundColor: colors.background }]}>
         <Text style={[styles.title, { color: colors.foreground }]}>Messages</Text>
+        {MOCK_MATCHES.some((m) => m.unread > 0) && (
+          <View style={[styles.unreadDot, { backgroundColor: colors.primary }]} />
+        )}
       </View>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: bottomPad, flexGrow: 1 }}
-      >
-        {MOCK_MATCHES.length === 0 && (
+      {/* Search */}
+      <View style={[styles.searchWrap, { paddingHorizontal: 16, paddingBottom: 12, backgroundColor: colors.background }]}>
+        <View style={[styles.searchBar, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+          <Feather name="search" size={15} color={colors.mutedForeground} />
+          <TextInput
+            style={[styles.searchInput, { color: colors.foreground }]}
+            placeholder="Search conversations…"
+            placeholderTextColor={colors.mutedForeground}
+            value={query}
+            onChangeText={setQuery}
+          />
+          {query.length > 0 && (
+            <Pressable onPress={() => setQuery("")}>
+              <Feather name="x-circle" size={15} color={colors.mutedForeground} />
+            </Pressable>
+          )}
+        </View>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPad, flexGrow: 1 }}>
+        {/* New matches strip */}
+        {recentMatches.length > 0 && query.length === 0 && (
+          <View style={styles.matchesSection}>
+            <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>NEW MATCHES</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.matchesStrip}>
+              {recentMatches.map((m) => (
+                <Pressable
+                  key={m.id}
+                  onPress={() => router.push(`/chat/${m.profile.id}`)}
+                  style={styles.matchChip}
+                >
+                  <View style={[styles.matchAvatar, { backgroundColor: m.profile.avatarColor, borderColor: colors.primary }]}>
+                    <Text style={styles.matchAvatarText}>{m.profile.initials}</Text>
+                    {m.unread > 0 && (
+                      <View style={[styles.matchDot, { backgroundColor: colors.primary, borderColor: colors.background }]} />
+                    )}
+                  </View>
+                  <Text style={[styles.matchName, { color: colors.foreground }]} numberOfLines={1}>
+                    {m.profile.name.split(" ")[0]}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* Divider */}
+        {query.length === 0 && (
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        )}
+
+        {/* Empty state */}
+        {filtered.length === 0 && (
           <View style={styles.emptyState}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.muted }]}>
               <Feather name="message-circle" size={28} color={colors.mutedForeground} />
             </View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
-              No conversations yet
+              {query ? "No results" : "No conversations yet"}
             </Text>
             <Text style={[styles.emptyDesc, { color: colors.mutedForeground }]}>
-              Accept a request on the Requests tab to start chatting with a verified match.
+              {query
+                ? `No matches for "${query}"`
+                : "Accept a request on the Requests tab to start chatting."}
             </Text>
           </View>
         )}
 
-        {MOCK_MATCHES.map((match, index) => (
+        {/* Conversation list */}
+        {filtered.map((match, index) => (
           <Pressable
             key={match.id}
             onPress={() => router.push(`/chat/${match.profile.id}`)}
             style={({ pressed }) => [
               styles.row,
               {
-                borderBottomColor: colors.border,
-                borderBottomWidth: index < MOCK_MATCHES.length - 1 ? 1 : 0,
                 backgroundColor: pressed ? colors.muted : colors.background,
+                borderBottomColor: colors.border,
+                borderBottomWidth: index < filtered.length - 1 ? StyleSheet.hairlineWidth : 0,
               },
             ]}
           >
             <View style={styles.avatarWrap}>
-              <View
-                style={[styles.avatar, { backgroundColor: match.profile.avatarColor }]}
-              >
+              <View style={[styles.avatar, { backgroundColor: match.profile.avatarColor }]}>
                 <Text style={styles.avatarText}>{match.profile.initials}</Text>
               </View>
               {match.unread > 0 && (
@@ -89,12 +141,8 @@ export default function MessagesScreen() {
 
             <View style={styles.rowBody}>
               <View style={styles.rowTop}>
-                <Text style={[styles.name, { color: colors.foreground }]}>
-                  {match.profile.name}
-                </Text>
-                <Text style={[styles.time, { color: colors.mutedForeground }]}>
-                  {timeAgo(match.lastMessageAt)}
-                </Text>
+                <Text style={[styles.name, { color: colors.foreground }]}>{match.profile.name}</Text>
+                <Text style={[styles.time, { color: colors.mutedForeground }]}>{timeAgo(match.lastMessageAt)}</Text>
               </View>
               <View style={styles.rowBottom}>
                 <Text
@@ -119,11 +167,12 @@ export default function MessagesScreen() {
           </Pressable>
         ))}
 
-        {MOCK_MATCHES.length > 0 && (
+        {/* Privacy note */}
+        {filtered.length > 0 && (
           <View style={[styles.notice, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <Feather name="shield" size={13} color={colors.primary} />
+            <Feather name="lock" size={12} color={colors.primary} />
             <Text style={[styles.noticeText, { color: colors.mutedForeground }]}>
-              All conversations are private and within Abroad. Off-platform contact requires mutual consent.
+              All conversations are end-to-end private within Abroad.
             </Text>
           </View>
         )}
@@ -135,18 +184,65 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     paddingHorizontal: 24,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
+    paddingBottom: 14,
   },
   title: { fontSize: 28, fontFamily: "Nunito_700Bold", letterSpacing: -0.5 },
+  unreadDot: { width: 8, height: 8, borderRadius: 4, marginTop: 4 },
+
+  searchWrap: {},
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    fontFamily: "Nunito_400Regular",
+    padding: 0,
+  },
+
+  matchesSection: { paddingLeft: 20, paddingBottom: 4, paddingTop: 4 },
+  sectionLabel: { fontSize: 11, fontFamily: "Nunito_700Bold", letterSpacing: 1.1, marginBottom: 12 },
+  matchesStrip: { gap: 16, paddingRight: 20 },
+  matchChip: { alignItems: "center", gap: 5, width: 56 },
+  matchAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 2.5,
+    position: "relative",
+  },
+  matchAvatarText: { fontSize: 17, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
+  matchDot: {
+    position: "absolute",
+    bottom: 0,
+    right: 0,
+    width: 13,
+    height: 13,
+    borderRadius: 7,
+    borderWidth: 2,
+  },
+  matchName: { fontSize: 11, fontFamily: "Nunito_500Medium", textAlign: "center" },
+
+  divider: { height: StyleSheet.hairlineWidth, marginBottom: 8 },
 
   emptyState: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 48,
-    paddingVertical: 80,
+    paddingVertical: 64,
     gap: 12,
   },
   emptyIcon: {
@@ -158,28 +254,17 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   emptyTitle: { fontSize: 18, fontFamily: "Nunito_700Bold", textAlign: "center" },
-  emptyDesc: {
-    fontSize: 14,
-    fontFamily: "Nunito_400Regular",
-    textAlign: "center",
-    lineHeight: 21,
-  },
+  emptyDesc: { fontSize: 14, fontFamily: "Nunito_400Regular", textAlign: "center", lineHeight: 21 },
 
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 14,
+    paddingHorizontal: 20,
+    paddingVertical: 13,
     gap: 14,
   },
   avatarWrap: { position: "relative" },
-  avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-  },
+  avatar: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
   avatarText: { fontSize: 18, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
   onlineDot: {
     position: "absolute",
@@ -191,19 +276,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   rowBody: { flex: 1, gap: 3 },
-  rowTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
+  rowTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   name: { fontSize: 15, fontFamily: "Nunito_700Bold" },
   time: { fontSize: 12, fontFamily: "Nunito_400Regular" },
-  rowBottom: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
+  rowBottom: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   preview: { fontSize: 13, flex: 1 },
   badge: {
     minWidth: 20,
@@ -217,17 +293,12 @@ const styles = StyleSheet.create({
 
   notice: {
     flexDirection: "row",
-    gap: 10,
+    gap: 8,
     margin: 20,
-    padding: 14,
-    borderRadius: 12,
+    padding: 12,
+    borderRadius: 10,
     borderWidth: 1,
-    alignItems: "flex-start",
+    alignItems: "center",
   },
-  noticeText: {
-    fontSize: 12,
-    fontFamily: "Nunito_400Regular",
-    flex: 1,
-    lineHeight: 18,
-  },
+  noticeText: { fontSize: 12, fontFamily: "Nunito_400Regular", flex: 1 },
 });
