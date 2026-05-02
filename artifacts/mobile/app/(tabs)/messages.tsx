@@ -121,8 +121,8 @@ export default function MessagesScreen() {
                           : colors.mutedForeground,
                       fontFamily:
                         match.unread > 0
-                          ? "Inter_500Medium"
-                          : "Inter_400Regular",
+                          ? "Nunito_500Medium"
+                          : "Nunito_400Regular",
                     },
                   ]}
                   numberOfLines={1}
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: -0.3,
   },
   filterBtn: {
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 19,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#FFFFFF",
   },
   unreadDot: {
@@ -230,9 +230,9 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
   },
-  time: { fontSize: 12, fontFamily: "Inter_400Regular" },
+  time: { fontSize: 12, fontFamily: "Nunito_400Regular" },
   rowBottom: {
     flexDirection: "row",
     alignItems: "center",
@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  unreadCount: { fontSize: 11, fontFamily: "Inter_700Bold" },
+  unreadCount: { fontSize: 11, fontFamily: "Nunito_700Bold" },
   safetyNote: {
     flexDirection: "row",
     gap: 8,
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   },
   safetyText: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
     lineHeight: 17,
   },
@@ -268,10 +268,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 40,
   },
-  emptyTitle: { fontSize: 18, fontFamily: "Inter_600SemiBold" },
+  emptyTitle: { fontSize: 18, fontFamily: "Nunito_600SemiBold" },
   emptyDesc: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     textAlign: "center",
     lineHeight: 20,
   },

@@ -396,7 +396,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 Confirms appearance &amp; location ·{" "}
-                <Text style={{ color: colors.accent, fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: colors.accent, fontFamily: "Nunito_600SemiBold" }}>
                   {SELFIE_CREDIT_COST} credits
                 </Text>
               </Text>
@@ -458,7 +458,7 @@ export default function ProfileScreen() {
                 ]}
               >
                 Confirms gender &amp; address · Plus subscription +{" "}
-                <Text style={{ color: colors.accent, fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: colors.accent, fontFamily: "Nunito_600SemiBold" }}>
                   {ID_CREDIT_COST} credits
                 </Text>
               </Text>
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: -0.3,
   },
   creditBtn: {
@@ -574,7 +574,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  creditBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  creditBtnText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
   content: { paddingHorizontal: 16, gap: 14 },
   profileSection: {
     alignItems: "center",
@@ -591,15 +591,15 @@ const styles = StyleSheet.create({
   },
   bigAvatarText: {
     fontSize: 30,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#FFFFFF",
   },
   userName: {
     fontSize: 22,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: -0.3,
   },
-  userSub: { fontSize: 14, fontFamily: "Inter_400Regular" },
+  userSub: { fontSize: 14, fontFamily: "Nunito_400Regular" },
   profileBadges: {
     flexDirection: "row",
     gap: 8,
@@ -616,10 +616,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
-  statValue: { fontSize: 20, fontFamily: "Inter_700Bold" },
+  statValue: { fontSize: 20, fontFamily: "Nunito_700Bold" },
   statLabel: {
     fontSize: 11,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     textAlign: "center",
   },
   section: {
@@ -630,17 +630,17 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: 1,
   },
   bioText: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 21,
   },
   verifyDesc: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 18,
   },
   verifyStep: {
@@ -660,11 +660,11 @@ const styles = StyleSheet.create({
   },
   verifyStepTitle: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
   },
   verifyStepDesc: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 16,
     marginTop: 1,
   },
@@ -674,10 +674,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     flexShrink: 0,
   },
-  verifyBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  verifyBtnText: { fontSize: 12, fontFamily: "Nunito_600SemiBold" },
   tierRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   tierDot: { width: 10, height: 10, borderRadius: 5 },
-  tierText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  tierText: { fontSize: 15, fontFamily: "Nunito_600SemiBold" },
   upgradeRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   },
   upgradeRowText: {
     fontSize: 13,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     flex: 1,
     marginRight: 8,
   },
@@ -701,5 +701,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     marginTop: 8,
   },
-  resetText: { fontSize: 14, fontFamily: "Inter_500Medium" },
+  resetText: { fontSize: 14, fontFamily: "Nunito_500Medium" },
 });

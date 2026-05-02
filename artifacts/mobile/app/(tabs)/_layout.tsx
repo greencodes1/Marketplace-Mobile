@@ -69,7 +69,7 @@ function ClassicTabLayout() {
             />
           ) : null,
         tabBarLabelStyle: {
-          fontFamily: "Inter_500Medium",
+          fontFamily: "Nunito_500Medium",
           fontSize: 11,
         },
       }}

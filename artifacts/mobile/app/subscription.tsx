@@ -368,7 +368,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: { fontSize: 17, fontFamily: "Inter_700Bold" },
+  title: { fontSize: 17, fontFamily: "Nunito_700Bold" },
   creditPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  creditCount: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  creditCount: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
   tabs: {
     flexDirection: "row",
     gap: 8,
@@ -391,11 +391,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
   },
-  tabText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  tabText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
   content: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   subtitle: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 19,
   },
   tierCard: {
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
   },
   popularText: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#FFFFFF",
   },
   tierTop: {
@@ -423,8 +423,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  tierName: { fontSize: 18, fontFamily: "Inter_700Bold" },
-  tierPrice: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginTop: 2 },
+  tierName: { fontSize: 18, fontFamily: "Nunito_700Bold" },
+  tierPrice: { fontSize: 14, fontFamily: "Nunito_600SemiBold", marginTop: 2 },
   radio: {
     width: 24,
     height: 24,
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   featureText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
     lineHeight: 18,
   },
@@ -451,10 +451,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 4,
   },
-  subscribeBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  subscribeBtnText: { fontSize: 15, fontFamily: "Nunito_600SemiBold" },
   disclaimer: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     textAlign: "center",
   },
   creditCard: {
@@ -464,10 +464,10 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
   },
-  creditAmount: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  creditAmount: { fontSize: 18, fontFamily: "Nunito_700Bold" },
   bonusLabel: {
     fontSize: 12,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
     marginTop: 2,
   },
   priceTag: {
@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  priceText: { fontSize: 15, fontFamily: "Inter_700Bold" },
+  priceText: { fontSize: 15, fontFamily: "Nunito_700Bold" },
   earnCard: {
     flexDirection: "row",
     gap: 12,
@@ -483,10 +483,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "flex-start",
   },
-  earnTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
+  earnTitle: { fontSize: 14, fontFamily: "Nunito_600SemiBold" },
   earnDesc: {
     fontSize: 12,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 17,
   },
 });

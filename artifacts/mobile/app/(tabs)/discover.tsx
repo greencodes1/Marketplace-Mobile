@@ -174,7 +174,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
             <View
               style={[styles.mockBadge, { backgroundColor: "#FDEEF1" }]}
             >
-              <Text style={{ fontSize: 10, color: "#C4526A", fontFamily: "Inter_600SemiBold" }}>
+              <Text style={{ fontSize: 10, color: "#C4526A", fontFamily: "Nunito_600SemiBold" }}>
                 Marriage
               </Text>
             </View>
@@ -204,7 +204,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
             <View style={styles.tutorialRow}>
               <View style={[styles.tutorialDot, { backgroundColor: "#C4526A" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
-                <Text style={{ color: "#C4526A", fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: "#C4526A", fontFamily: "Nunito_600SemiBold" }}>
                   Swipe right{" "}
                 </Text>
                 to like — completely free
@@ -213,7 +213,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
             <View style={styles.tutorialRow}>
               <View style={[styles.tutorialDot, { backgroundColor: "#999" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
-                <Text style={{ color: colors.foreground, fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: colors.foreground, fontFamily: "Nunito_600SemiBold" }}>
                   Swipe left{" "}
                 </Text>
                 to pass — also free
@@ -222,7 +222,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
             <View style={styles.tutorialRow}>
               <View style={[styles.tutorialDot, { backgroundColor: "#D4A040" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
-                <Text style={{ color: "#D4A040", fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: "#D4A040", fontFamily: "Nunito_600SemiBold" }}>
                   Tap a card{" "}
                 </Text>
                 to view their full profile
@@ -231,7 +231,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
             <View style={styles.tutorialRow}>
               <View style={[styles.tutorialDot, { backgroundColor: "#D4A040" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
-                <Text style={{ color: "#D4A040", fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: "#D4A040", fontFamily: "Nunito_600SemiBold" }}>
                   ⚡ Zap{" "}
                 </Text>
                 sends a priority request with credits
@@ -652,8 +652,8 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
-  wordmark: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
-  subtitle: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
+  wordmark: { fontSize: 22, fontFamily: "Nunito_700Bold", letterSpacing: -0.3 },
+  subtitle: { fontSize: 11, fontFamily: "Nunito_400Regular", marginTop: 1 },
   headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   likedPill: {
     flexDirection: "row",
@@ -663,7 +663,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 20,
   },
-  likedPillText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  likedPillText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
   creditBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -672,7 +672,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
   },
-  creditBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  creditBtnText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
 
   // Filters
   filterBar: { borderBottomWidth: 1, flexGrow: 0 },
@@ -688,7 +688,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  filterChipText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  filterChipText: { fontSize: 13, fontFamily: "Nunito_500Medium" },
 
   // Feed
   feed: { paddingTop: 12, gap: 2 },
@@ -725,21 +725,21 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  avatarInitials: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
+  avatarInitials: { fontSize: 18, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
   pathRow: { flexDirection: "row", alignItems: "center", gap: 3, marginBottom: 2 },
   pathDot: { width: 5, height: 5, borderRadius: 2.5 },
   pathDotOrigin: { backgroundColor: "rgba(255,255,255,0.7)" },
   pathLine: { width: 20, height: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
   originText: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
     color: "rgba(255,255,255,0.95)",
     textAlign: "center",
   },
   arrowText: { fontSize: 10, color: "rgba(255,255,255,0.5)" },
   destText: {
     fontSize: 9,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     color: "rgba(255,255,255,0.75)",
     textAlign: "center",
     lineHeight: 13,
@@ -751,14 +751,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  cardName: { fontSize: 16, fontFamily: "Inter_700Bold", flex: 1 },
-  cardOccupation: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  cardName: { fontSize: 16, fontFamily: "Nunito_700Bold", flex: 1 },
+  cardOccupation: { fontSize: 12, fontFamily: "Nunito_400Regular", marginTop: 2 },
   badgeRow: { flexDirection: "row", gap: 6, flexWrap: "wrap", marginTop: 5 },
   chip: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
-  chipText: { fontSize: 10, fontFamily: "Inter_500Medium" },
+  chipText: { fontSize: 10, fontFamily: "Nunito_500Medium" },
   cardBio: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 15,
     marginTop: 4,
     flex: 1,
@@ -773,7 +773,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 9,
   },
-  actionBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
+  actionBtnText: { fontSize: 12, fontFamily: "Nunito_600SemiBold" },
   swipeOverlay: {
     position: "absolute",
     top: 0,
@@ -786,7 +786,7 @@ const styles = StyleSheet.create({
   },
   swipeOverlayRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 18 },
   swipeLabelBox: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 2.5 },
-  swipeLabelText: { fontSize: 14, fontFamily: "Inter_700Bold", letterSpacing: 2 },
+  swipeLabelText: { fontSize: 14, fontFamily: "Nunito_700Bold", letterSpacing: 2 },
 
   // Empty / reset
   empty: {
@@ -795,10 +795,10 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 40,
   },
-  emptyTitle: { fontSize: 17, fontFamily: "Inter_600SemiBold" },
+  emptyTitle: { fontSize: 17, fontFamily: "Nunito_600SemiBold" },
   emptyDesc: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     textAlign: "center",
     lineHeight: 18,
   },
@@ -813,7 +813,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
   },
-  resetText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+  resetText: { fontSize: 13, fontFamily: "Nunito_500Medium" },
 
   // ── Tutorial ──
   tutorialWrap: {
@@ -862,16 +862,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  mockAvatarText: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#FFF" },
+  mockAvatarText: { fontSize: 10, fontFamily: "Nunito_700Bold", color: "#FFF" },
   mockOrigin: {
     fontSize: 8,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
     color: "rgba(255,255,255,0.9)",
   },
   mockArrow: { fontSize: 8, color: "rgba(255,255,255,0.5)" },
   mockDest: {
     fontSize: 7,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     color: "rgba(255,255,255,0.7)",
   },
   mockCardRight: {
@@ -880,8 +880,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
-  mockName: { fontSize: 13, fontFamily: "Inter_700Bold" },
-  mockOcc: { fontSize: 10, fontFamily: "Inter_400Regular" },
+  mockName: { fontSize: 13, fontFamily: "Nunito_700Bold" },
+  mockOcc: { fontSize: 10, fontFamily: "Nunito_400Regular" },
   mockBadge: {
     alignSelf: "flex-start",
     paddingHorizontal: 7,
@@ -900,14 +900,14 @@ const styles = StyleSheet.create({
   mockLabelRight: { right: 6 },
   mockLabelTextPass: {
     fontSize: 13,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#E53E3E",
     letterSpacing: 1.5,
     transform: [{ rotate: "-12deg" }],
   },
   mockLabelTextLike: {
     fontSize: 13,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#C4526A",
     letterSpacing: 1.5,
     transform: [{ rotate: "12deg" }],
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
   tutorialTextBlock: { width: "100%", gap: 8 },
   tutorialTitle: {
     fontSize: 17,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     textAlign: "center",
     letterSpacing: -0.2,
   },
@@ -936,7 +936,7 @@ const styles = StyleSheet.create({
   },
   tutorialRowText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
     lineHeight: 18,
   },
@@ -952,5 +952,5 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginTop: 2,
   },
-  tutorialBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
+  tutorialBtnText: { fontSize: 15, fontFamily: "Nunito_600SemiBold" },
 });

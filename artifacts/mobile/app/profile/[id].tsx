@@ -475,7 +475,7 @@ const styles = StyleSheet.create({
   },
   heroAvatarText: {
     fontSize: 36,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#FFFFFF",
   },
   heroOverlay: {
@@ -492,12 +492,12 @@ const styles = StyleSheet.create({
   },
   heroName: {
     fontSize: 26,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     color: "#FFFFFF",
   },
   heroSub: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     color: "rgba(255,255,255,0.85)",
   },
   corridorBanner: {
@@ -515,12 +515,12 @@ const styles = StyleSheet.create({
   corridorSide: { flex: 1, gap: 2 },
   corridorLabel: {
     fontSize: 9,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: 1,
   },
   corridorCity: {
     fontSize: 15,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: -0.2,
   },
   corridorMid: {
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 11,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: 1,
   },
   intentRow: {
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   },
   intentLabel: {
     fontSize: 14,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
   },
   detailRow: {
     flexDirection: "row",
@@ -564,16 +564,16 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: 10,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     marginBottom: 1,
   },
   detailText: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
   },
   bioText: {
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 23,
   },
   verifyRow: {
@@ -583,7 +583,7 @@ const styles = StyleSheet.create({
   },
   verifyText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
   },
   actionBar: {
@@ -613,7 +613,7 @@ const styles = StyleSheet.create({
   },
   actionWideText: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
     color: "#FFFFFF",
   },
 });

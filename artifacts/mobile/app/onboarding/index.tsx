@@ -400,12 +400,12 @@ const styles = StyleSheet.create({
   header: { marginBottom: 32 },
   wordmark: {
     fontSize: 28,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     marginTop: 4,
   },
   progressRow: {
@@ -417,25 +417,25 @@ const styles = StyleSheet.create({
   progressDot: { height: 4, borderRadius: 2 },
   stepLabel: {
     fontSize: 12,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Nunito_500Medium",
     marginBottom: 28,
   },
   stepContent: { gap: 12, marginBottom: 32 },
   stepTitle: {
     fontSize: 24,
-    fontFamily: "Inter_700Bold",
+    fontFamily: "Nunito_700Bold",
     marginBottom: 4,
     letterSpacing: -0.3,
   },
   stepDesc: {
     fontSize: 14,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 20,
     marginBottom: 4,
   },
   sectionLabel: {
     fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
     marginBottom: 4,
   },
   input: {
@@ -444,7 +444,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 16,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
   },
   textArea: {
     borderWidth: 1,
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     minHeight: 120,
   },
   optionCard: {
@@ -471,11 +471,11 @@ const styles = StyleSheet.create({
   },
   optionLabel: {
     fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
   },
   optionDesc: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     marginTop: 3,
   },
   trustNote: {
@@ -487,7 +487,7 @@ const styles = StyleSheet.create({
   },
   trustText: {
     fontSize: 13,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
     lineHeight: 18,
   },
@@ -501,6 +501,6 @@ const styles = StyleSheet.create({
   },
   nextButtonText: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Nunito_600SemiBold",
   },
 });

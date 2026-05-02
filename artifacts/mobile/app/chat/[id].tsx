@@ -95,7 +95,7 @@ export default function ChatScreen() {
             <Text
               style={{
                 color: "#FFFFFF",
-                fontFamily: "Inter_700Bold",
+                fontFamily: "Nunito_700Bold",
                 fontSize: 13,
               }}
             >
@@ -105,7 +105,7 @@ export default function ChatScreen() {
           <View>
             <Text
               style={{
-                fontFamily: "Inter_600SemiBold",
+                fontFamily: "Nunito_600SemiBold",
                 fontSize: 15,
                 color: colors.foreground,
               }}
@@ -114,7 +114,7 @@ export default function ChatScreen() {
             </Text>
             <Text
               style={{
-                fontFamily: "Inter_400Regular",
+                fontFamily: "Nunito_400Regular",
                 fontSize: 11,
                 color: colors.mutedForeground,
               }}
@@ -299,12 +299,12 @@ const styles = StyleSheet.create({
   },
   bubbleText: {
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     lineHeight: 21,
   },
   timestamp: {
     fontSize: 10,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     alignSelf: "flex-end",
   },
   safetyBanner: {
@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   safetyBannerText: {
     fontSize: 11,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     flex: 1,
     lineHeight: 15,
   },
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 15,
-    fontFamily: "Inter_400Regular",
+    fontFamily: "Nunito_400Regular",
     maxHeight: 100,
   },
   sendBtn: {
