@@ -22,7 +22,7 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, headerBackTitle: "" }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="(tabs)" />
@@ -32,6 +32,7 @@ function RootLayoutNav() {
           headerShown: true,
           headerTitle: "",
           headerTransparent: true,
+          headerBackTitle: "",
           presentation: "card",
         }}
       />
@@ -40,6 +41,7 @@ function RootLayoutNav() {
         options={{
           headerShown: true,
           headerTitle: "",
+          headerBackTitle: "",
           headerTransparent: false,
           presentation: "card",
         }}

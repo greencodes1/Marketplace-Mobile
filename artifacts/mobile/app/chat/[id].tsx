@@ -71,7 +71,6 @@ export default function ChatScreen() {
   const navigation = useNavigation();
   const [messages, setMessages] = useState<Message[]>(INITIAL_MESSAGES);
   const [text, setText] = useState("");
-  const flatListRef = useRef<FlatList>(null);
 
   const match = MOCK_MATCHES.find((m) => m.profile.id === id);
   const profile =
@@ -141,23 +140,20 @@ export default function ChatScreen() {
     setText("");
   }
 
+  const headerOffset = Platform.OS === "ios" ? 88 : 64;
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 0);
 
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: colors.background }]}
       behavior="padding"
-      keyboardVerticalOffset={0}
+      keyboardVerticalOffset={headerOffset}
     >
       <FlatList
-        ref={flatListRef}
         data={messages}
         inverted
         keyExtractor={(item) => item.id}
-        contentContainerStyle={[
-          styles.messageList,
-          { paddingBottom: 16 },
-        ]}
+        contentContainerStyle={styles.messageList}
         showsVerticalScrollIndicator={false}
         keyboardDismissMode="interactive"
         keyboardShouldPersistTaps="handled"
@@ -165,7 +161,7 @@ export default function ChatScreen() {
           <View
             style={[
               styles.messageRow,
-              item.fromMe ? styles.messageRowRight : styles.messageRowLeft,
+              item.fromMe ? styles.rowRight : styles.rowLeft,
             ]}
           >
             <View
@@ -215,9 +211,12 @@ export default function ChatScreen() {
           >
             <Feather name="shield" size={12} color={colors.mutedForeground} />
             <Text
-              style={[styles.safetyBannerText, { color: colors.mutedForeground }]}
+              style={[
+                styles.safetyBannerText,
+                { color: colors.mutedForeground },
+              ]}
             >
-              Keep conversations on Corridor. Never share financial info or personal IDs.
+              Keep conversations within the app. Never share financial info or personal IDs.
             </Text>
           </View>
         }
@@ -248,8 +247,6 @@ export default function ChatScreen() {
           onChangeText={setText}
           multiline
           maxLength={500}
-          returnKeyType="send"
-          onSubmitEditing={sendMessage}
         />
         <Pressable
           onPress={sendMessage}
@@ -279,18 +276,15 @@ const styles = StyleSheet.create({
   messageList: {
     paddingHorizontal: 16,
     paddingTop: 16,
+    paddingBottom: 8,
     gap: 8,
   },
   messageRow: {
     flexDirection: "row",
     marginVertical: 3,
   },
-  messageRowLeft: {
-    justifyContent: "flex-start",
-  },
-  messageRowRight: {
-    justifyContent: "flex-end",
-  },
+  rowLeft: { justifyContent: "flex-start" },
+  rowRight: { justifyContent: "flex-end" },
   bubble: {
     maxWidth: "78%",
     paddingHorizontal: 14,
@@ -298,9 +292,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     gap: 4,
   },
-  bubbleMe: {
-    borderBottomRightRadius: 4,
-  },
+  bubbleMe: { borderBottomRightRadius: 4 },
   bubbleThem: {
     borderWidth: 1,
     borderBottomLeftRadius: 4,

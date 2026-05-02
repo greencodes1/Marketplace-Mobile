@@ -39,6 +39,7 @@ const TIERS = [
       "Up to 15 requests / day",
       "Advanced filters (religion, timeline, corridor)",
       "Priority profile placement",
+      "ID Verification access",
       "Unlimited cohort access",
     ],
     highlight: true,
@@ -100,17 +101,14 @@ export default function SubscriptionScreen() {
       <View
         style={[
           styles.header,
-          {
-            paddingTop: topPad + 16,
-            borderBottomColor: colors.border,
-          },
+          { paddingTop: topPad + 16, borderBottomColor: colors.border },
         ]}
       >
         <Pressable onPress={() => router.back()} style={styles.closeBtn}>
           <Feather name="x" size={20} color={colors.foreground} />
         </Pressable>
         <Text style={[styles.title, { color: colors.foreground }]}>
-          Upgrade Corridor
+          Upgrade Abroad
         </Text>
         <View
           style={[styles.creditPill, { backgroundColor: colors.secondary }]}
@@ -132,8 +130,7 @@ export default function SubscriptionScreen() {
               {
                 backgroundColor:
                   tab === t ? colors.primary : colors.secondary,
-                borderColor:
-                  tab === t ? colors.primary : colors.border,
+                borderColor: tab === t ? colors.primary : colors.border,
               },
             ]}
           >
@@ -154,15 +151,14 @@ export default function SubscriptionScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: bottomPad },
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
       >
         {tab === "plans" ? (
           <>
-            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-              Subscriptions give you monthly credits and increased daily request capacity — not access to specific people.
+            <Text
+              style={[styles.subtitle, { color: colors.mutedForeground }]}
+            >
+              Subscriptions give you monthly credits and increased daily request capacity.
             </Text>
 
             {TIERS.map((tier) => (
@@ -182,7 +178,8 @@ export default function SubscriptionScreen() {
                         : tier.highlight
                           ? colors.accent
                           : colors.border,
-                    borderWidth: selected === tier.id || tier.highlight ? 2 : 1,
+                    borderWidth:
+                      selected === tier.id || tier.highlight ? 2 : 1,
                   },
                 ]}
               >
@@ -214,7 +211,9 @@ export default function SubscriptionScreen() {
                       styles.radio,
                       {
                         borderColor:
-                          selected === tier.id ? colors.primary : colors.border,
+                          selected === tier.id
+                            ? colors.primary
+                            : colors.border,
                         backgroundColor:
                           selected === tier.id ? colors.primary : "transparent",
                       },
@@ -229,13 +228,15 @@ export default function SubscriptionScreen() {
                     )}
                   </View>
                 </View>
-
                 <View style={styles.featureList}>
                   {tier.features.map((f) => (
                     <View key={f} style={styles.featureRow}>
                       <Feather name="check" size={13} color="#38A169" />
                       <Text
-                        style={[styles.featureText, { color: colors.foreground }]}
+                        style={[
+                          styles.featureText,
+                          { color: colors.foreground },
+                        ]}
                       >
                         {f}
                       </Text>
@@ -250,9 +251,7 @@ export default function SubscriptionScreen() {
               disabled={!selected}
               style={[
                 styles.subscribeBtn,
-                {
-                  backgroundColor: selected ? colors.primary : colors.muted,
-                },
+                { backgroundColor: selected ? colors.primary : colors.muted },
               ]}
             >
               <Text
@@ -271,13 +270,17 @@ export default function SubscriptionScreen() {
               </Text>
             </Pressable>
 
-            <Text style={[styles.disclaimer, { color: colors.mutedForeground }]}>
+            <Text
+              style={[styles.disclaimer, { color: colors.mutedForeground }]}
+            >
               Cancel anytime. Refund policy applies within 7 days of first charge.
             </Text>
           </>
         ) : (
           <>
-            <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
+            <Text
+              style={[styles.subtitle, { color: colors.mutedForeground }]}
+            >
               Credits power your priority requests. Recipients earn credits when they accept — rewarding quality engagement.
             </Text>
 
@@ -289,19 +292,27 @@ export default function SubscriptionScreen() {
                   styles.creditCard,
                   {
                     backgroundColor: colors.card,
-                    borderColor: pack.bonus === "Best value" ? colors.accent : colors.border,
+                    borderColor:
+                      pack.bonus === "Best value"
+                        ? colors.accent
+                        : colors.border,
                     borderWidth: pack.bonus === "Best value" ? 2 : 1,
                   },
                 ]}
               >
                 <View>
                   <Text
-                    style={[styles.creditAmount, { color: colors.foreground }]}
+                    style={[
+                      styles.creditAmount,
+                      { color: colors.foreground },
+                    ]}
                   >
                     {pack.amount} credits
                   </Text>
                   {pack.bonus ? (
-                    <Text style={[styles.bonusLabel, { color: colors.accent }]}>
+                    <Text
+                      style={[styles.bonusLabel, { color: colors.accent }]}
+                    >
                       {pack.bonus}
                     </Text>
                   ) : null}
@@ -330,7 +341,7 @@ export default function SubscriptionScreen() {
                 <Text
                   style={[styles.earnDesc, { color: colors.mutedForeground }]}
                 >
-                  Accept quality requests to earn credits. Complete your compatibility checklist for bonus credits.
+                  Accept quality requests to earn credits. Complete compatibility checklists for bonus credits.
                 </Text>
               </View>
             </View>
@@ -357,10 +368,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: {
-    fontSize: 17,
-    fontFamily: "Inter_700Bold",
-  },
+  title: { fontSize: 17, fontFamily: "Inter_700Bold" },
   creditPill: {
     flexDirection: "row",
     alignItems: "center",
@@ -369,10 +377,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 20,
   },
-  creditCount: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
+  creditCount: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
   tabs: {
     flexDirection: "row",
     gap: 8,
@@ -386,15 +391,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: "center",
   },
-  tabText: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-  },
-  content: {
-    paddingHorizontal: 20,
-    paddingTop: 4,
-    gap: 14,
-  },
+  tabText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+  content: { paddingHorizontal: 20, paddingTop: 4, gap: 14 },
   subtitle: {
     fontSize: 13,
     fontFamily: "Inter_400Regular",
@@ -425,15 +423,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
-  tierName: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-  },
-  tierPrice: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    marginTop: 2,
-  },
+  tierName: { fontSize: 18, fontFamily: "Inter_700Bold" },
+  tierPrice: { fontSize: 14, fontFamily: "Inter_600SemiBold", marginTop: 2 },
   radio: {
     width: 24,
     height: 24,
@@ -442,9 +433,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  featureList: {
-    gap: 8,
-  },
+  featureList: { gap: 8 },
   featureRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -462,10 +451,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 4,
   },
-  subscribeBtnText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-  },
+  subscribeBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
   disclaimer: {
     fontSize: 11,
     fontFamily: "Inter_400Regular",
@@ -478,10 +464,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     padding: 16,
   },
-  creditAmount: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-  },
+  creditAmount: { fontSize: 18, fontFamily: "Inter_700Bold" },
   bonusLabel: {
     fontSize: 12,
     fontFamily: "Inter_600SemiBold",
@@ -492,10 +475,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  priceText: {
-    fontSize: 15,
-    fontFamily: "Inter_700Bold",
-  },
+  priceText: { fontSize: 15, fontFamily: "Inter_700Bold" },
   earnCard: {
     flexDirection: "row",
     gap: 12,
@@ -503,10 +483,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: "flex-start",
   },
-  earnTitle: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-  },
+  earnTitle: { fontSize: 14, fontFamily: "Inter_600SemiBold" },
   earnDesc: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",

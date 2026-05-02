@@ -63,6 +63,7 @@ export default function OnboardingScreen() {
   const [bio, setBio] = useState("");
 
   const totalSteps = 4;
+  const steps = ["About you", "Your intent", "Your timeline", "Your story"];
 
   async function handleNext() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -76,7 +77,9 @@ export default function OnboardingScreen() {
         country,
         occupation,
         intent: (intent as Intent) || "long-term",
-        timeline: (timeline as "0-3months" | "3-12months" | "12months+") || "3-12months",
+        timeline:
+          (timeline as "0-3months" | "3-12months" | "12months+") ||
+          "3-12months",
         willingToRelocate: (relocate as "yes" | "no" | "maybe") || "maybe",
         bio,
         isOnboarded: true,
@@ -92,13 +95,6 @@ export default function OnboardingScreen() {
     return true;
   };
 
-  const steps = [
-    "About you",
-    "Your intent",
-    "Your timeline",
-    "Your story",
-  ];
-
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: colors.background }}
@@ -109,8 +105,7 @@ export default function OnboardingScreen() {
         contentContainerStyle={[
           styles.container,
           {
-            paddingTop:
-              insets.top + (Platform.OS === "web" ? 67 : 24),
+            paddingTop: insets.top + (Platform.OS === "web" ? 67 : 24),
             paddingBottom: insets.bottom + 40,
           },
         ]}
@@ -118,9 +113,7 @@ export default function OnboardingScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={[styles.wordmark, { color: colors.primary }]}>
-            Corridor
-          </Text>
+          <Text style={[styles.wordmark, { color: colors.primary }]}>Abroad</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             Cross-border connections, built on trust
           </Text>
@@ -133,8 +126,7 @@ export default function OnboardingScreen() {
               style={[
                 styles.progressDot,
                 {
-                  backgroundColor:
-                    i <= step ? colors.primary : colors.border,
+                  backgroundColor: i <= step ? colors.primary : colors.border,
                   width: i === step ? 24 : 8,
                 },
               ]}
@@ -151,78 +143,30 @@ export default function OnboardingScreen() {
             <Text style={[styles.stepTitle, { color: colors.foreground }]}>
               Tell us about yourself
             </Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                },
-              ]}
-              placeholder="Your name"
-              placeholderTextColor={colors.mutedForeground}
-              value={name}
-              onChangeText={setName}
-              autoFocus
-            />
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                },
-              ]}
-              placeholder="Your age"
-              placeholderTextColor={colors.mutedForeground}
-              value={age}
-              onChangeText={setAge}
-              keyboardType="number-pad"
-            />
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                },
-              ]}
-              placeholder="Your city (e.g. New York)"
-              placeholderTextColor={colors.mutedForeground}
-              value={location}
-              onChangeText={setLocation}
-            />
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                },
-              ]}
-              placeholder="Your country"
-              placeholderTextColor={colors.mutedForeground}
-              value={country}
-              onChangeText={setCountry}
-            />
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: colors.card,
-                  borderColor: colors.border,
-                  color: colors.foreground,
-                },
-              ]}
-              placeholder="Your occupation"
-              placeholderTextColor={colors.mutedForeground}
-              value={occupation}
-              onChangeText={setOccupation}
-            />
+            {[
+              { value: name, setter: setName, placeholder: "Your name", keyboard: "default" as const },
+              { value: age, setter: setAge, placeholder: "Your age", keyboard: "number-pad" as const },
+              { value: location, setter: setLocation, placeholder: "Your city (e.g. New York)", keyboard: "default" as const },
+              { value: country, setter: setCountry, placeholder: "Your country", keyboard: "default" as const },
+              { value: occupation, setter: setOccupation, placeholder: "Your occupation", keyboard: "default" as const },
+            ].map((field) => (
+              <TextInput
+                key={field.placeholder}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.card,
+                    borderColor: colors.border,
+                    color: colors.foreground,
+                  },
+                ]}
+                placeholder={field.placeholder}
+                placeholderTextColor={colors.mutedForeground}
+                value={field.value}
+                onChangeText={field.setter}
+                keyboardType={field.keyboard}
+              />
+            ))}
           </View>
         )}
 
@@ -321,7 +265,11 @@ export default function OnboardingScreen() {
                   {opt.label}
                 </Text>
                 {timeline === opt.value && (
-                  <Feather name="check" size={16} color={colors.primaryForeground} />
+                  <Feather
+                    name="check"
+                    size={16}
+                    color={colors.primaryForeground}
+                  />
                 )}
               </Pressable>
             ))}
@@ -329,7 +277,7 @@ export default function OnboardingScreen() {
             <Text
               style={[
                 styles.sectionLabel,
-                { color: colors.mutedForeground, marginTop: 24 },
+                { color: colors.mutedForeground, marginTop: 20 },
               ]}
             >
               Open to relocation?
@@ -365,7 +313,11 @@ export default function OnboardingScreen() {
                   {opt.label}
                 </Text>
                 {relocate === opt.value && (
-                  <Feather name="check" size={16} color={colors.primaryForeground} />
+                  <Feather
+                    name="check"
+                    size={16}
+                    color={colors.primaryForeground}
+                  />
                 )}
               </Pressable>
             ))}
@@ -401,7 +353,9 @@ export default function OnboardingScreen() {
               style={[styles.trustNote, { backgroundColor: colors.secondary }]}
             >
               <Feather name="shield" size={14} color={colors.primary} />
-              <Text style={[styles.trustText, { color: colors.mutedForeground }]}>
+              <Text
+                style={[styles.trustText, { color: colors.mutedForeground }]}
+              >
                 Your profile is only visible to verified members with aligned intent.
               </Text>
             </View>
@@ -413,15 +367,17 @@ export default function OnboardingScreen() {
           disabled={!canNext()}
           style={[
             styles.nextButton,
-            {
-              backgroundColor: canNext() ? colors.primary : colors.muted,
-            },
+            { backgroundColor: canNext() ? colors.primary : colors.muted },
           ]}
         >
           <Text
             style={[
               styles.nextButtonText,
-              { color: canNext() ? colors.primaryForeground : colors.mutedForeground },
+              {
+                color: canNext()
+                  ? colors.primaryForeground
+                  : colors.mutedForeground,
+              },
             ]}
           >
             {step === totalSteps - 1 ? "Create my profile" : "Continue"}
@@ -429,7 +385,9 @@ export default function OnboardingScreen() {
           <Feather
             name="arrow-right"
             size={18}
-            color={canNext() ? colors.primaryForeground : colors.mutedForeground}
+            color={
+              canNext() ? colors.primaryForeground : colors.mutedForeground
+            }
           />
         </Pressable>
       </ScrollView>
@@ -438,12 +396,8 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 24,
-  },
-  header: {
-    marginBottom: 32,
-  },
+  container: { paddingHorizontal: 24 },
+  header: { marginBottom: 32 },
   wordmark: {
     fontSize: 28,
     fontFamily: "Inter_700Bold",
@@ -460,19 +414,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 8,
   },
-  progressDot: {
-    height: 4,
-    borderRadius: 2,
-  },
+  progressDot: { height: 4, borderRadius: 2 },
   stepLabel: {
     fontSize: 12,
     fontFamily: "Inter_500Medium",
     marginBottom: 28,
   },
-  stepContent: {
-    gap: 12,
-    marginBottom: 32,
-  },
+  stepContent: { gap: 12, marginBottom: 32 },
   stepTitle: {
     fontSize: 24,
     fontFamily: "Inter_700Bold",

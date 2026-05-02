@@ -54,18 +54,21 @@ export default function MessagesScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: bottomPad },
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
       >
         {MOCK_MATCHES.length === 0 && (
           <View style={styles.emptyState}>
-            <Feather name="message-circle" size={32} color={colors.mutedForeground} />
+            <Feather
+              name="message-circle"
+              size={32}
+              color={colors.mutedForeground}
+            />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No conversations yet
             </Text>
-            <Text style={[styles.emptyDesc, { color: colors.mutedForeground }]}>
+            <Text
+              style={[styles.emptyDesc, { color: colors.mutedForeground }]}
+            >
               Accept a request to start chatting with a verified match
             </Text>
           </View>
@@ -75,10 +78,7 @@ export default function MessagesScreen() {
           <Pressable
             key={match.id}
             onPress={() => router.push(`/chat/${match.profile.id}`)}
-            style={[
-              styles.row,
-              { borderBottomColor: colors.border },
-            ]}
+            style={[styles.row, { borderBottomColor: colors.border }]}
           >
             <View style={styles.avatarWrap}>
               <View
@@ -87,9 +87,7 @@ export default function MessagesScreen() {
                   { backgroundColor: match.profile.avatarColor },
                 ]}
               >
-                <Text style={styles.avatarText}>
-                  {match.profile.initials}
-                </Text>
+                <Text style={styles.avatarText}>{match.profile.initials}</Text>
               </View>
               {match.unread > 0 && (
                 <View
@@ -106,7 +104,9 @@ export default function MessagesScreen() {
                 <Text style={[styles.name, { color: colors.foreground }]}>
                   {match.profile.name}
                 </Text>
-                <Text style={[styles.time, { color: colors.mutedForeground }]}>
+                <Text
+                  style={[styles.time, { color: colors.mutedForeground }]}
+                >
                   {timeAgo(match.lastMessageAt)}
                 </Text>
               </View>
@@ -156,8 +156,10 @@ export default function MessagesScreen() {
             style={[styles.safetyNote, { backgroundColor: colors.secondary }]}
           >
             <Feather name="shield" size={14} color={colors.primary} />
-            <Text style={[styles.safetyText, { color: colors.mutedForeground }]}>
-              All chats are within Corridor. Off-platform contact requires mutual consent.
+            <Text
+              style={[styles.safetyText, { color: colors.mutedForeground }]}
+            >
+              All chats are within Abroad. Off-platform contact requires mutual consent.
             </Text>
           </View>
         )}
@@ -188,9 +190,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  content: {
-    flexGrow: 1,
-  },
+  content: { flexGrow: 1 },
   row: {
     flexDirection: "row",
     alignItems: "center",
@@ -199,9 +199,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     gap: 14,
   },
-  avatarWrap: {
-    position: "relative",
-  },
+  avatarWrap: { position: "relative" },
   avatar: {
     width: 54,
     height: 54,
@@ -224,10 +222,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FBF8F4",
   },
-  rowContent: {
-    flex: 1,
-    gap: 4,
-  },
+  rowContent: { flex: 1, gap: 4 },
   rowTop: {
     flexDirection: "row",
     alignItems: "center",
@@ -237,20 +232,13 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
   },
-  time: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
+  time: { fontSize: 12, fontFamily: "Inter_400Regular" },
   rowBottom: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  lastMessage: {
-    fontSize: 13,
-    flex: 1,
-    marginRight: 8,
-  },
+  lastMessage: { fontSize: 13, flex: 1, marginRight: 8 },
   unreadBadge: {
     minWidth: 20,
     height: 20,
@@ -259,10 +247,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  unreadCount: {
-    fontSize: 11,
-    fontFamily: "Inter_700Bold",
-  },
+  unreadCount: { fontSize: 11, fontFamily: "Inter_700Bold" },
   safetyNote: {
     flexDirection: "row",
     gap: 8,
@@ -283,10 +268,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 40,
   },
-  emptyTitle: {
-    fontSize: 18,
-    fontFamily: "Inter_600SemiBold",
-  },
+  emptyTitle: { fontSize: 18, fontFamily: "Inter_600SemiBold" },
   emptyDesc: {
     fontSize: 14,
     fontFamily: "Inter_400Regular",
