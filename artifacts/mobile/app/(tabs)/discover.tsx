@@ -1,10 +1,12 @@
 import { Feather } from "@expo/vector-icons";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
+  Easing,
   PanResponder,
   Platform,
   Pressable,
@@ -23,6 +25,7 @@ import { useColors } from "@/hooks/useColors";
 
 const { width: SW } = Dimensions.get("window");
 const SWIPE_THRESHOLD = SW * 0.3;
+const TUTORIAL_KEY = "abroad_swipe_tutorial_v1";
 
 const FILTERS = [
   { value: "all", label: "All" },
@@ -32,6 +35,229 @@ const FILTERS = [
   { value: "friendship", label: "Friendship" },
 ];
 
+// ─────────────────────────────────────────────
+//  Swipe Tutorial Overlay
+// ─────────────────────────────────────────────
+function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
+  const colors = useColors();
+  const handX = useRef(new Animated.Value(0)).current;
+  const overlayOpacity = useRef(new Animated.Value(0)).current;
+  const cardScale = useRef(new Animated.Value(0.94)).current;
+
+  const likeOpacity = handX.interpolate({
+    inputRange: [10, 55],
+    outputRange: [0, 1],
+    extrapolate: "clamp",
+  });
+  const passOpacity = handX.interpolate({
+    inputRange: [-55, -10],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  });
+  const cardTilt = handX.interpolate({
+    inputRange: [-70, 0, 70],
+    outputRange: ["-4deg", "0deg", "4deg"],
+    extrapolate: "clamp",
+  });
+
+  useEffect(() => {
+    // Fade + scale in
+    Animated.parallel([
+      Animated.timing(overlayOpacity, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.spring(cardScale, {
+        toValue: 1,
+        friction: 6,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // Hand gesture loop: right → back → left → back
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.delay(600),
+        // slide right (like)
+        Animated.timing(handX, {
+          toValue: 70,
+          duration: 550,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(handX, {
+          toValue: 0,
+          duration: 350,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.delay(500),
+        // slide left (pass)
+        Animated.timing(handX, {
+          toValue: -70,
+          duration: 550,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.timing(handX, {
+          toValue: 0,
+          duration: 350,
+          easing: Easing.out(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.delay(300),
+      ])
+    );
+    loop.start();
+
+    // Auto-dismiss after 6 s
+    const t = setTimeout(onDismiss, 6000);
+    return () => {
+      loop.stop();
+      clearTimeout(t);
+    };
+  }, []);
+
+  return (
+    <Animated.View
+      style={[styles.tutorialWrap, { opacity: overlayOpacity }]}
+    >
+      {/* Tap-anywhere backdrop to dismiss */}
+      <Pressable style={StyleSheet.absoluteFill} onPress={onDismiss} />
+
+      {/* Tutorial card */}
+      <Animated.View
+        style={[
+          styles.tutorialPanel,
+          {
+            backgroundColor: colors.card,
+            borderColor: colors.border,
+            transform: [{ scale: cardScale }],
+          },
+        ]}
+      >
+        {/* Mock card that tilts with the hand */}
+        <Animated.View
+          style={[
+            styles.mockCard,
+            {
+              backgroundColor: colors.secondary,
+              borderColor: colors.border,
+              transform: [{ rotate: cardTilt }, { translateX: handX }],
+            },
+          ]}
+        >
+          {/* PASS label */}
+          <Animated.View
+            style={[styles.mockLabel, styles.mockLabelLeft, { opacity: passOpacity }]}
+          >
+            <Text style={[styles.mockLabelTextPass]}>PASS</Text>
+          </Animated.View>
+
+          {/* Mock card content */}
+          <View style={[styles.mockCardLeft, { backgroundColor: "#6B4226" }]}>
+            <View style={styles.mockAvatar}>
+              <Text style={styles.mockAvatarText}>AM</Text>
+            </View>
+            <Text style={styles.mockOrigin}>Lagos</Text>
+            <Text style={styles.mockArrow}>↓</Text>
+            <Text style={styles.mockDest}>NYC</Text>
+          </View>
+          <View style={styles.mockCardRight}>
+            <Text style={[styles.mockName, { color: colors.foreground }]}>
+              Amara, 27
+            </Text>
+            <Text style={[styles.mockOcc, { color: colors.mutedForeground }]}>
+              Software Engineer
+            </Text>
+            <View
+              style={[styles.mockBadge, { backgroundColor: "#FFF0EB" }]}
+            >
+              <Text style={{ fontSize: 10, color: "#C4562F", fontFamily: "Inter_600SemiBold" }}>
+                Marriage
+              </Text>
+            </View>
+          </View>
+
+          {/* LIKE label */}
+          <Animated.View
+            style={[styles.mockLabel, styles.mockLabelRight, { opacity: likeOpacity }]}
+          >
+            <Text style={styles.mockLabelTextLike}>LIKE</Text>
+          </Animated.View>
+        </Animated.View>
+
+        {/* Animated hand */}
+        <Animated.View
+          style={[styles.handWrap, { transform: [{ translateX: handX }] }]}
+        >
+          <Text style={styles.handEmoji}>👆</Text>
+        </Animated.View>
+
+        {/* Instruction text */}
+        <View style={styles.tutorialTextBlock}>
+          <Text style={[styles.tutorialTitle, { color: colors.foreground }]}>
+            Swipe to browse profiles
+          </Text>
+          <View style={styles.tutorialRows}>
+            <View style={styles.tutorialRow}>
+              <View style={[styles.tutorialDot, { backgroundColor: "#C4562F" }]} />
+              <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
+                <Text style={{ color: "#C4562F", fontFamily: "Inter_600SemiBold" }}>
+                  Swipe right{" "}
+                </Text>
+                to like — completely free
+              </Text>
+            </View>
+            <View style={styles.tutorialRow}>
+              <View style={[styles.tutorialDot, { backgroundColor: "#999" }]} />
+              <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
+                <Text style={{ color: colors.foreground, fontFamily: "Inter_600SemiBold" }}>
+                  Swipe left{" "}
+                </Text>
+                to pass — also free
+              </Text>
+            </View>
+            <View style={styles.tutorialRow}>
+              <View style={[styles.tutorialDot, { backgroundColor: "#D4A040" }]} />
+              <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
+                <Text style={{ color: "#D4A040", fontFamily: "Inter_600SemiBold" }}>
+                  Tap a card{" "}
+                </Text>
+                to view their full profile
+              </Text>
+            </View>
+            <View style={styles.tutorialRow}>
+              <View style={[styles.tutorialDot, { backgroundColor: "#D4A040" }]} />
+              <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
+                <Text style={{ color: "#D4A040", fontFamily: "Inter_600SemiBold" }}>
+                  ⚡ Zap{" "}
+                </Text>
+                sends a priority request with credits
+              </Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Dismiss button */}
+        <Pressable
+          onPress={onDismiss}
+          style={[styles.tutorialBtn, { backgroundColor: colors.primary }]}
+        >
+          <Text style={[styles.tutorialBtnText, { color: colors.primaryForeground }]}>
+            Got it, let me browse
+          </Text>
+          <Feather name="arrow-right" size={15} color={colors.primaryForeground} />
+        </Pressable>
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
+// ─────────────────────────────────────────────
+//  Feed card
+// ─────────────────────────────────────────────
 interface FeedCardProps {
   profile: MockProfile;
   onLike: () => void;
@@ -59,7 +285,7 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
       onPanResponderMove: Animated.event([null, { dx: pan }], {
         useNativeDriver: false,
       }),
-      onPanResponderRelease: (e, g) => {
+      onPanResponderRelease: (_, g) => {
         const elapsed = Date.now() - touchStartRef.current.t;
         const isTap =
           Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8 && elapsed < 260;
@@ -127,21 +353,16 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         },
       ]}
     >
-      {/* ── LEFT corridor section ── */}
+      {/* LEFT corridor section */}
       <View style={[styles.cardLeft, { backgroundColor: profile.avatarColor }]}>
-        {/* Avatar circle */}
         <View style={styles.avatarCircle}>
           <Text style={styles.avatarInitials}>{profile.initials}</Text>
         </View>
-
-        {/* Journey path visualization */}
         <View style={styles.pathRow}>
           <View style={[styles.pathDot, styles.pathDotOrigin]} />
           <View style={styles.pathLine} />
           <Feather name="navigation" size={8} color="rgba(255,255,255,0.9)" />
         </View>
-
-        {/* Origin → Destination */}
         <Text style={styles.originText} numberOfLines={1}>
           {originCity.trim()}
         </Text>
@@ -151,9 +372,8 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         </Text>
       </View>
 
-      {/* ── RIGHT content section ── */}
+      {/* RIGHT content section */}
       <View style={styles.cardRight}>
-        {/* Name + verification */}
         <View style={styles.nameRow}>
           <Text
             style={[styles.cardName, { color: colors.foreground }]}
@@ -163,40 +383,28 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
           </Text>
           <VerificationBadge level={profile.verificationLevel} compact />
         </View>
-
-        {/* Occupation */}
         <Text
           style={[styles.cardOccupation, { color: colors.mutedForeground }]}
           numberOfLines={1}
         >
           {profile.occupation}
         </Text>
-
-        {/* Badges */}
         <View style={styles.badgeRow}>
           <IntentBadge intent={profile.intent} />
           {profile.religion ? (
-            <View
-              style={[styles.chip, { backgroundColor: colors.secondary }]}
-            >
-              <Text
-                style={[styles.chipText, { color: colors.mutedForeground }]}
-              >
+            <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
+              <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
                 {profile.religion}
               </Text>
             </View>
           ) : null}
         </View>
-
-        {/* Bio */}
         <Text
           style={[styles.cardBio, { color: colors.mutedForeground }]}
           numberOfLines={2}
         >
           {profile.bio}
         </Text>
-
-        {/* Actions */}
         <View style={styles.cardActions}>
           <Pressable
             onPress={(e) => {
@@ -208,26 +416,17 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
                 useNativeDriver: false,
               }).start(onLike);
             }}
-            style={[
-              styles.actionBtn,
-              styles.likeBtn,
-              { backgroundColor: "#FFF0EB" },
-            ]}
+            style={[styles.actionBtn, { backgroundColor: "#FFF0EB" }]}
           >
             <Feather name="heart" size={13} color="#C4562F" />
-            <Text style={[styles.actionBtnText, { color: "#C4562F" }]}>
-              Like
-            </Text>
+            <Text style={[styles.actionBtnText, { color: "#C4562F" }]}>Like</Text>
           </Pressable>
           <Pressable
             onPress={(e) => {
               e.stopPropagation?.();
               router.push(`/request/${profile.id}`);
             }}
-            style={[
-              styles.actionBtn,
-              { backgroundColor: colors.secondary },
-            ]}
+            style={[styles.actionBtn, { backgroundColor: colors.secondary }]}
           >
             <Feather name="zap" size={13} color="#D4A040" />
             <Text style={[styles.actionBtnText, { color: colors.foreground }]}>
@@ -237,7 +436,7 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         </View>
       </View>
 
-      {/* ── Swipe overlays ── */}
+      {/* Swipe overlays */}
       <Animated.View
         pointerEvents="none"
         style={[
@@ -246,12 +445,9 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         ]}
       >
         <View style={[styles.swipeLabelBox, { borderColor: "#C4562F" }]}>
-          <Text style={[styles.swipeLabelText, { color: "#C4562F" }]}>
-            LIKE
-          </Text>
+          <Text style={[styles.swipeLabelText, { color: "#C4562F" }]}>LIKE</Text>
         </View>
       </Animated.View>
-
       <Animated.View
         pointerEvents="none"
         style={[
@@ -261,15 +457,16 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         ]}
       >
         <View style={[styles.swipeLabelBox, { borderColor: "#E53E3E" }]}>
-          <Text style={[styles.swipeLabelText, { color: "#E53E3E" }]}>
-            PASS
-          </Text>
+          <Text style={[styles.swipeLabelText, { color: "#E53E3E" }]}>PASS</Text>
         </View>
       </Animated.View>
     </Animated.View>
   );
 }
 
+// ─────────────────────────────────────────────
+//  Discover screen
+// ─────────────────────────────────────────────
 export default function DiscoverScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -277,9 +474,22 @@ export default function DiscoverScreen() {
   const [filter, setFilter] = useState("all");
   const [dismissed, setDismissed] = useState<Set<string>>(new Set());
   const [likedSet, setLikedSet] = useState<Set<string>>(new Set());
+  const [showTutorial, setShowTutorial] = useState(false);
 
   const topPad = insets.top + (Platform.OS === "web" ? 67 : 0);
   const bottomPad = insets.bottom + (Platform.OS === "web" ? 34 : 84);
+
+  useEffect(() => {
+    AsyncStorage.getItem(TUTORIAL_KEY).then((val) => {
+      if (!val) setShowTutorial(true);
+    });
+  }, []);
+
+  async function dismissTutorial() {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setShowTutorial(false);
+    await AsyncStorage.setItem(TUTORIAL_KEY, "1");
+  }
 
   const displayed = MOCK_PROFILES.filter((p) => {
     if (dismissed.has(p.id)) return false;
@@ -300,7 +510,7 @@ export default function DiscoverScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      {/* ── Header ── */}
+      {/* Header */}
       <View
         style={[
           styles.header,
@@ -312,9 +522,7 @@ export default function DiscoverScreen() {
         ]}
       >
         <View>
-          <Text style={[styles.wordmark, { color: colors.primary }]}>
-            Abroad
-          </Text>
+          <Text style={[styles.wordmark, { color: colors.primary }]}>Abroad</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
             {displayed.length} verified{" "}
             {filter === "all" ? "profiles" : filter} near your corridor
@@ -341,7 +549,7 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      {/* ── Filter tabs ── */}
+      {/* Filter tabs */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -379,32 +587,22 @@ export default function DiscoverScreen() {
         ))}
       </ScrollView>
 
-      {/* ── Feed ── */}
+      {/* Feed */}
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.feed,
-          { paddingBottom: bottomPad + 16 },
-        ]}
+        contentContainerStyle={[styles.feed, { paddingBottom: bottomPad + 16 }]}
       >
         {displayed.length === 0 && (
           <View style={styles.empty}>
-            <Feather
-              name="users"
-              size={28}
-              color={colors.mutedForeground}
-            />
+            <Feather name="users" size={28} color={colors.mutedForeground} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No profiles here yet
             </Text>
-            <Text
-              style={[styles.emptyDesc, { color: colors.mutedForeground }]}
-            >
+            <Text style={[styles.emptyDesc, { color: colors.mutedForeground }]}>
               Try a different filter or check back later
             </Text>
           </View>
         )}
-
         {displayed.map((profile) => (
           <FeedCard
             key={profile.id}
@@ -414,7 +612,6 @@ export default function DiscoverScreen() {
             onPress={() => router.push(`/profile/${profile.id}`)}
           />
         ))}
-
         {displayed.length > 0 && dismissed.size > 0 && (
           <Pressable
             onPress={() => {
@@ -427,20 +624,26 @@ export default function DiscoverScreen() {
             ]}
           >
             <Feather name="refresh-cw" size={14} color={colors.mutedForeground} />
-            <Text
-              style={[styles.resetText, { color: colors.mutedForeground }]}
-            >
+            <Text style={[styles.resetText, { color: colors.mutedForeground }]}>
               Start over
             </Text>
           </Pressable>
         )}
       </ScrollView>
+
+      {/* Tutorial overlay — renders last so it's on top */}
+      {showTutorial && <SwipeTutorialOverlay onDismiss={dismissTutorial} />}
     </View>
   );
 }
 
+// ─────────────────────────────────────────────
+//  Styles
+// ─────────────────────────────────────────────
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+
+  // Header
   header: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -449,16 +652,8 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     borderBottomWidth: 1,
   },
-  wordmark: {
-    fontSize: 22,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.3,
-  },
-  subtitle: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-    marginTop: 1,
-  },
+  wordmark: { fontSize: 22, fontFamily: "Inter_700Bold", letterSpacing: -0.3 },
+  subtitle: { fontSize: 11, fontFamily: "Inter_400Regular", marginTop: 1 },
   headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   likedPill: {
     flexDirection: "row",
@@ -478,6 +673,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   creditBtnText: { fontSize: 13, fontFamily: "Inter_600SemiBold" },
+
+  // Filters
   filterBar: { borderBottomWidth: 1, flexGrow: 0 },
   filterContent: {
     paddingHorizontal: 16,
@@ -492,7 +689,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   filterChipText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+
+  // Feed
   feed: { paddingTop: 12, gap: 2 },
+
+  // Feed card
   card: {
     flexDirection: "row",
     marginHorizontal: 16,
@@ -524,38 +725,18 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 4,
   },
-  avatarInitials: {
-    fontSize: 18,
-    fontFamily: "Inter_700Bold",
-    color: "#FFFFFF",
-  },
-  pathRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    marginBottom: 2,
-  },
-  pathDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 2.5,
-  },
+  avatarInitials: { fontSize: 18, fontFamily: "Inter_700Bold", color: "#FFFFFF" },
+  pathRow: { flexDirection: "row", alignItems: "center", gap: 3, marginBottom: 2 },
+  pathDot: { width: 5, height: 5, borderRadius: 2.5 },
   pathDotOrigin: { backgroundColor: "rgba(255,255,255,0.7)" },
-  pathLine: {
-    width: 20,
-    height: 1.5,
-    backgroundColor: "rgba(255,255,255,0.35)",
-  },
+  pathLine: { width: 20, height: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
   originText: {
     fontSize: 10,
     fontFamily: "Inter_600SemiBold",
     color: "rgba(255,255,255,0.95)",
     textAlign: "center",
   },
-  arrowText: {
-    fontSize: 10,
-    color: "rgba(255,255,255,0.5)",
-  },
+  arrowText: { fontSize: 10, color: "rgba(255,255,255,0.5)" },
   destText: {
     fontSize: 9,
     fontFamily: "Inter_500Medium",
@@ -569,32 +750,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     justifyContent: "space-between",
   },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  cardName: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-    flex: 1,
-  },
-  cardOccupation: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-    marginTop: 2,
-  },
-  badgeRow: {
-    flexDirection: "row",
-    gap: 6,
-    flexWrap: "wrap",
-    marginTop: 5,
-  },
-  chip: {
-    paddingHorizontal: 7,
-    paddingVertical: 3,
-    borderRadius: 6,
-  },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  cardName: { fontSize: 16, fontFamily: "Inter_700Bold", flex: 1 },
+  cardOccupation: { fontSize: 12, fontFamily: "Inter_400Regular", marginTop: 2 },
+  badgeRow: { flexDirection: "row", gap: 6, flexWrap: "wrap", marginTop: 5 },
+  chip: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
   chipText: { fontSize: 10, fontFamily: "Inter_500Medium" },
   cardBio: {
     fontSize: 11,
@@ -603,11 +763,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
     flex: 1,
   },
-  cardActions: {
-    flexDirection: "row",
-    gap: 7,
-    marginTop: 8,
-  },
+  cardActions: { flexDirection: "row", gap: 7, marginTop: 8 },
   actionBtn: {
     flex: 1,
     flexDirection: "row",
@@ -617,7 +773,6 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 9,
   },
-  likeBtn: {},
   actionBtnText: { fontSize: 12, fontFamily: "Inter_600SemiBold" },
   swipeOverlay: {
     position: "absolute",
@@ -629,22 +784,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingLeft: 18,
   },
-  swipeOverlayRight: {
-    alignItems: "flex-end",
-    paddingLeft: 0,
-    paddingRight: 18,
-  },
-  swipeLabelBox: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 2.5,
-  },
-  swipeLabelText: {
-    fontSize: 14,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: 2,
-  },
+  swipeOverlayRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 18 },
+  swipeLabelBox: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 2.5 },
+  swipeLabelText: { fontSize: 14, fontFamily: "Inter_700Bold", letterSpacing: 2 },
+
+  // Empty / reset
   empty: {
     alignItems: "center",
     paddingVertical: 60,
@@ -670,4 +814,143 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   resetText: { fontSize: 13, fontFamily: "Inter_500Medium" },
+
+  // ── Tutorial ──
+  tutorialWrap: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.55)",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 100,
+    paddingHorizontal: 24,
+  },
+  tutorialPanel: {
+    width: "100%",
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 20,
+    alignItems: "center",
+    gap: 14,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 12,
+  },
+
+  // Mini card in tutorial
+  mockCard: {
+    width: "100%",
+    height: 90,
+    borderRadius: 14,
+    borderWidth: 1,
+    flexDirection: "row",
+    overflow: "hidden",
+  },
+  mockCardLeft: {
+    width: 70,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+    paddingVertical: 8,
+  },
+  mockAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  mockAvatarText: { fontSize: 10, fontFamily: "Inter_700Bold", color: "#FFF" },
+  mockOrigin: {
+    fontSize: 8,
+    fontFamily: "Inter_600SemiBold",
+    color: "rgba(255,255,255,0.9)",
+  },
+  mockArrow: { fontSize: 8, color: "rgba(255,255,255,0.5)" },
+  mockDest: {
+    fontSize: 7,
+    fontFamily: "Inter_500Medium",
+    color: "rgba(255,255,255,0.7)",
+  },
+  mockCardRight: {
+    flex: 1,
+    padding: 10,
+    justifyContent: "center",
+    gap: 4,
+  },
+  mockName: { fontSize: 13, fontFamily: "Inter_700Bold" },
+  mockOcc: { fontSize: 10, fontFamily: "Inter_400Regular" },
+  mockBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 5,
+  },
+  mockLabel: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 10,
+  },
+  mockLabelLeft: { left: 6 },
+  mockLabelRight: { right: 6 },
+  mockLabelTextPass: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#E53E3E",
+    letterSpacing: 1.5,
+    transform: [{ rotate: "-12deg" }],
+  },
+  mockLabelTextLike: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    color: "#C4562F",
+    letterSpacing: 1.5,
+    transform: [{ rotate: "12deg" }],
+  },
+
+  // Hand
+  handWrap: { marginTop: -6 },
+  handEmoji: { fontSize: 32 },
+
+  // Text block
+  tutorialTextBlock: { width: "100%", gap: 8 },
+  tutorialTitle: {
+    fontSize: 17,
+    fontFamily: "Inter_700Bold",
+    textAlign: "center",
+    letterSpacing: -0.2,
+  },
+  tutorialRows: { gap: 7 },
+  tutorialRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  tutorialDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    marginTop: 5,
+    flexShrink: 0,
+  },
+  tutorialRowText: {
+    fontSize: 13,
+    fontFamily: "Inter_400Regular",
+    flex: 1,
+    lineHeight: 18,
+  },
+
+  // Got it button
+  tutorialBtn: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 14,
+    marginTop: 2,
+  },
+  tutorialBtnText: { fontSize: 15, fontFamily: "Inter_600SemiBold" },
 });
