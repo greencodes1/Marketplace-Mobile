@@ -23,12 +23,12 @@ const INTENT_OPTIONS: {
   value: Intent;
   label: string;
   desc: string;
-  emoji: string;
+  icon: React.ComponentProps<typeof Feather>["name"];
 }[] = [
-  { value: "marriage", label: "Marriage", desc: "Seeking a life partner", emoji: "💍" },
-  { value: "long-term", label: "Long-term", desc: "Serious, with future potential", emoji: "🌿" },
-  { value: "dating", label: "Dating", desc: "Getting to know each other first", emoji: "☕" },
-  { value: "friendship", label: "Friendship", desc: "Building genuine connection", emoji: "🤝" },
+  { value: "marriage", label: "Marriage", desc: "Seeking a life partner", icon: "heart" },
+  { value: "long-term", label: "Long-term", desc: "Serious, with future potential", icon: "anchor" },
+  { value: "dating", label: "Dating", desc: "Getting to know each other first", icon: "coffee" },
+  { value: "friendship", label: "Friendship", desc: "Building genuine connection", icon: "users" },
 ];
 
 const TIMELINE_OPTIONS = [
@@ -215,7 +215,9 @@ export default function OnboardingScreen() {
                     },
                   ]}
                 >
-                  <Text style={styles.intentEmoji}>{opt.emoji}</Text>
+                  <View style={styles.intentIconWrap}>
+                    <Feather name={opt.icon} size={18} color={active ? "#FFFFFF" : colors.primary} />
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text
                       style={[
@@ -460,7 +462,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  intentEmoji: { fontSize: 22 },
+  intentIconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(196,82,106,0.1)" },
   intentLabel: { fontSize: 16, fontFamily: "Nunito_700Bold" },
   intentDesc: { fontSize: 13, fontFamily: "Nunito_400Regular", marginTop: 1 },
 

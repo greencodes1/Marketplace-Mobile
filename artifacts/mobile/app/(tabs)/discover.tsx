@@ -177,7 +177,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
         <Animated.View
           style={[styles.handWrap, { transform: [{ translateX: handX }] }]}
         >
-          <Text style={styles.handEmoji}>👆</Text>
+          <Feather name="move" size={26} color={colors.foreground} />
         </Animated.View>
 
         {/* Instruction text */}
@@ -217,7 +217,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
               <View style={[styles.tutorialDot, { backgroundColor: "#D4A040" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
                 <Text style={{ color: "#D4A040", fontFamily: "Nunito_600SemiBold" }}>
-                  ⚡ Zap{" "}
+                  Zap{" "}
                 </Text>
                 sends a priority request with credits
               </Text>

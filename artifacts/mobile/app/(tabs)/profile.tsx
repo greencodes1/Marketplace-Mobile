@@ -147,7 +147,7 @@ export default function ProfileScreen() {
         onPress: async () => {
           await updateUser({ verificationLevel: "selfie", credits: user.credits - SELFIE_CREDIT_COST });
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          Alert.alert("Selfie Verified ✓", "Your profile now shows the Selfie Verified badge.");
+          Alert.alert("Selfie Verified", "Your profile now shows the Selfie Verified badge.");
         },
       },
     ]);
@@ -180,7 +180,7 @@ export default function ProfileScreen() {
         onPress: async () => {
           await updateUser({ verificationLevel: "id", credits: user.credits - ID_CREDIT_COST });
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          Alert.alert("ID Verified ✓", "You now have the highest trust badge.");
+          Alert.alert("ID Verified", "You now have the highest trust badge.");
         },
       },
     ]);
@@ -287,7 +287,7 @@ export default function ProfileScreen() {
             iconBg={selfieVerified ? "#E6F4EA" : "#FDEEF1"}
             iconColor={selfieVerified ? "#34C759" : colors.primary}
             label="Selfie verification"
-            sublabel={selfieVerified ? "Confirmed ✓" : `Confirms appearance & location · ${SELFIE_CREDIT_COST} credits`}
+            sublabel={selfieVerified ? "Confirmed" : `Confirms appearance & location · ${SELFIE_CREDIT_COST} credits`}
             onPress={handleVerifySelfie}
             right={
               selfieVerified
@@ -304,7 +304,7 @@ export default function ProfileScreen() {
             iconBg={idVerified ? "#E6F4EA" : "#EBF4FF"}
             iconColor={idVerified ? "#34C759" : "#2B6CB0"}
             label="Government ID"
-            sublabel={idVerified ? "Confirmed ✓" : `Confirms name & address · Plus + ${ID_CREDIT_COST} credits`}
+            sublabel={idVerified ? "Confirmed" : `Confirms name & address · Plus + ${ID_CREDIT_COST} credits`}
             onPress={handleVerifyID}
             last
             right={
