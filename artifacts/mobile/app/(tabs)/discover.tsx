@@ -603,42 +603,44 @@ export default function DiscoverScreen() {
       </View>
 
       {/* Filter tabs */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={[styles.filterBar, { borderBottomColor: colors.border }]}
-        contentContainerStyle={styles.filterContent}
-      >
-        {FILTERS.map((f) => (
-          <Pressable
-            key={f.value}
-            onPress={() => setFilter(f.value)}
-            style={[
-              styles.filterChip,
-              {
-                backgroundColor:
-                  filter === f.value ? colors.primary : colors.secondary,
-                borderColor:
-                  filter === f.value ? colors.primary : colors.border,
-              },
-            ]}
-          >
-            <Text
+      <View style={[styles.filterBarWrap, { borderBottomColor: colors.border }]}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterScroll}
+          contentContainerStyle={styles.filterContent}
+        >
+          {FILTERS.map((f) => (
+            <Pressable
+              key={f.value}
+              onPress={() => setFilter(f.value)}
               style={[
-                styles.filterChipText,
+                styles.filterChip,
                 {
-                  color:
-                    filter === f.value
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
+                  backgroundColor:
+                    filter === f.value ? colors.primary : colors.secondary,
+                  borderColor:
+                    filter === f.value ? colors.primary : colors.border,
                 },
               ]}
             >
-              {f.label}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+              <Text
+                style={[
+                  styles.filterChipText,
+                  {
+                    color:
+                      filter === f.value
+                        ? colors.primaryForeground
+                        : colors.mutedForeground,
+                  },
+                ]}
+              >
+                {f.label}
+              </Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      </View>
 
       {/* Feed */}
       <ScrollView
@@ -728,13 +730,20 @@ const styles = StyleSheet.create({
   creditBtnText: { fontSize: 13, fontFamily: "Nunito_600SemiBold" },
 
   // Filters
-  filterBar: { borderBottomWidth: 1, height: 50 },
+  filterBarWrap: {
+    height: 50,
+    borderBottomWidth: 1,
+    overflow: "hidden",
+  },
+  filterScroll: {
+    height: 50,
+  },
   filterContent: {
     paddingHorizontal: 16,
-    paddingVertical: 9,
     gap: 8,
     flexDirection: "row",
     alignItems: "center",
+    height: 50,
   },
   filterChip: {
     paddingHorizontal: 14,
