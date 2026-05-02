@@ -1,0 +1,492 @@
+## Summary
+
+A two-sided marketplace that helps people in the “global south” (or any location) find and connect with potential partners abroad, with an emphasis on *structured matching, safety, and intent clarity*.
+
+## Problem statement
+
+### Core problem
+
+People trying to meet partners in specific countries often face:
+
+- Low signal / high noise on mainstream social apps
+- Asymmetric information (catfishing, scams, misrepresentation)
+- Misaligned intentions (dating vs. marriage vs. long-term)
+- High cost of search and repeated rejection loops
+- Cross-border logistics (language, visas, culture, time zones)
+
+### Target outcomes
+
+- Faster time-to-qualified-match
+- Higher trust per interaction
+- Clear expectations up front
+- Lower risk (financial, emotional, legal)
+
+## ICP (ideal customers) + personas
+
+### Persona A — Outbound seeker
+
+- Goal: meet someone abroad and explore serious relationship
+- Constraints: limited travel budget; needs curated options; wants clarity on intent
+- Jobs-to-be-done:
+    - Find real people open to cross-border dating/marriage
+    - Filter by intent + life plan (marriage timeline, kids, relocation)
+    - Avoid scams and emotional time-wasters
+
+### Persona B — Inbound local
+
+- Goal: meet someone internationally for opportunity, romance, or marriage
+- Constraints: safety concerns; wants credibility; needs social proof
+- Jobs-to-be-done:
+    - Validate the other person is real and respectful
+    - Understand long-term plan (relocation, financial expectations, culture)
+    - Control privacy and pace
+
+### Persona C — Matchmaker / community operator
+
+- Goal: help community members connect successfully
+- Jobs-to-be-done:
+    - Create cohorts, events, verified groups
+    - Moderate and enforce norms
+
+## Product requirements (in depth)
+
+### 1) Onboarding + intent capture
+
+**Requirements**
+
+- Guided onboarding that captures:
+    - Intent: dating / marriage / long-term / friendship
+    - Timeline: 0–3 months, 3–12 months, 12+ months
+    - Willingness to relocate (yes/no/maybe) and preferred destinations
+    - Preferences: age range, religion/culture, languages, location
+    - Dealbreakers + must-haves
+- User selects a privacy mode:
+    - Public profile (discoverable)
+    - Limited (blurred photos / partial bio)
+    - Invite-only (only via referrals/cohorts)
+
+**Acceptance criteria**
+
+- New user can complete onboarding in < 5 minutes.
+- 80%+ onboarding completion once started (target).
+
+### 2) Identity, trust, and safety
+
+**Requirements**
+
+- Verification tiers shown on profile:
+    - Phone + email (baseline)
+    - Liveness selfie check (mid)
+    - Optional government ID verification (premium, vendor-based)
+- Anti-scam guardrails:
+    - Rate limits for new accounts
+    - Detection for repeated copy/paste openers
+    - Heuristics for off-platform push + money request language
+- Consent and boundaries:
+    - “Off-platform contact” only after mutual consent toggle
+    - “No money requests” policy + enforcement
+- Reporting and blocking:
+    - Report types (scam, harassment, impersonation, underage, etc.)
+    - Case notes + outcomes (warn/suspend/ban)
+
+**Acceptance criteria**
+
+- Every profile displays verification level.
+- Reports acknowledged within 24 hours (manual initially).
+
+### 3) Discovery + matching
+
+**Requirements**
+
+- Search + filters:
+    - Country/city, distance, timezone overlap
+    - Intent, relationship timeline
+    - Relocation preference
+    - Languages, religion/culture, lifestyle signals
+- Matching modes:
+    - Feed (curated candidates)
+    - Introductions (limited daily intros to reduce spam)
+    - Cohorts (group-based matching: “Serious 25–35, NYC ↔ Lagos”)
+- Explainability:
+    - “Why you’re seeing this person” based on overlap attributes
+
+**Acceptance criteria**
+
+- Save candidates + revisit later.
+- Intro requests are rate-limited and configurable.
+
+### 4) Messaging + structured conversation
+
+**Requirements**
+
+- Chat with guardrails:
+    - Rate limits for new accounts
+    - Restrict image sharing until trust threshold
+- Structured prompts:
+    - Values questions
+    - Relocation plan
+    - Financial expectations (optional but explicit)
+    - “Hard topics” checklist (kids, religion, work, boundaries)
+- Safe handoff:
+    - In-app “exchange contact” consent step
+
+**Acceptance criteria**
+
+- Users can complete a compatibility checklist and save it to the match.
+
+### 5) Payments + monetization
+
+**Primary model**
+
+- Subscription: $10/month baseline
+
+**Add-ons**
+
+- ID verification fee
+- “Cohort access” (moderated)
+- Limited boosts (non-spammy)
+- Concierge matchmaking (premium)
+- Background checks / third-party verification bundles (where legal)
+
+**Requirements**
+
+- Subscription gating for: more daily intros, advanced filters, cohort access
+- Refund policy + anti-chargeback controls
+
+### 6) Moderation + policy
+
+**Requirements**
+
+- Clear Terms + community guidelines
+- Moderation tooling:
+    - Simple admin queue (manual workflow OK)
+    - Repeat-offender tracking
+- Geographic/legal considerations:
+    - Adults-only; age gating
+    - Country-specific restrictions and consumer protection
+
+### 7) Analytics + instrumentation
+
+**Core events**
+
+- Onboarding started/completed
+- Verification steps completed
+- Intro sent/accepted
+- First message + reply time
+- Conversation depth (message count)
+- Checklist completion
+- Report/block events
+- Subscription conversion + churn
+
+**North Star metric (candidate)**
+
+- Verified meaningful conversations per active user per week
+    - “Meaningful” = 10+ messages + completed intent checklist
+
+## MVP scope (what MVP looks like)
+
+### MVP v1 (4–8 weeks)
+
+- Onboarding with intent + preferences
+- Profiles with phone/email verification
+- Discovery feed + basic filters
+- Limited introductions per day
+- In-app chat (text only)
+- Reporting/blocking
+- Subscription paywall ($10/mo) for:
+    - More daily intros
+    - Advanced filters
+    - Access to one “serious intent” cohort
+
+### MVP non-goals
+
+- Full video calling
+- Complex ML ranking
+- Large-scale compliance automation
+
+## Feature expansion (post-MVP)
+
+- Corridor cohort drops (“high-density routes”)
+- Referral + vouch graph (“trusted by X people”)
+- Online events (speed dating / moderated intros)
+- AI-assisted profile rewrite (clarity + intent)
+- Translation / bilingual chat assist
+- Date planning + safety check-ins
+- Fraud scoring + auto quarantines
+- Visa/relocation planning resources (content + partner links)
+
+## GTM outline
+
+### Positioning
+
+- Not “another dating app”
+- “Cross-border matching with verification + serious intent + safety”
+
+### Wedge strategy (liquidity)
+
+Pick 1–2 initial corridors to concentrate liquidity (where you can access distribution).
+
+### Distribution channels (sequenced)
+
+1. **Community seeding (weeks 1–4)**
+    - Seed 200–500 users in one corridor via:
+        - WhatsApp/Telegram groups
+        - Diaspora community orgs
+        - Student associations
+        - Community leaders (if aligned)
+    - Run a “Verified cohort” waitlist (limited seats)
+2. **Creator-led content (weeks 3–8)**
+    - Partner with creators who talk about diaspora culture, relationships, relocation
+    - Content themes: scam avoidance, intent clarity, corridor cohort drops
+3. **Ambassador program (weeks 6–12)**
+    - Pay/credit ambassadors per verified signup + successful intro
+    - Ambassadors moderate cohorts + host events
+4. **Paid acquisition (after retention)**
+    - Run corridor-specific ads once activation/retention are stable
+
+### Launch mechanics
+
+- Waitlist → cohort drop
+- “Verification week” campaigns
+- Weekly online events to create urgency + improve outcomes
+
+### Retention drivers
+
+- Weekly “candidate batch” drops
+- Streaks: “complete 1 compatibility checklist per week”
+- Success stories (with consent)
+- Moderated cohorts with norms
+
+## Risks + mitigations
+
+- Scams/exploitation → verification tiers + strict policy + throttled messaging
+- Harassment dynamics → fast moderation + safety-first UX
+- Low liquidity → corridor focus + cohorts + events
+- Reputation risk → values-based positioning + policy clarity
+
+## Evidence-backed market framing (what we can prove)
+
+### A) Cross-border coupling is already mainstream (proxy metrics)
+
+- **US:** 11.4M married-couple households (21% of all married-couple households) had **at least one foreign-born spouse** in 2011. [[U.S. Census Bureau](https://www.census.gov/newsroom/archives/2013-pr/cb13-157.html)]
+- **US (fiancé-to-marriage pipeline):** **47,579 K-1 (fiancé(e)) visas** were issued in FY 2024. [[USAFacts (DoS source)](https://www.usafacts.org/explainers/what-is-a-visa/visa-category/k-1/)]
+- **EU:** In 2024, **family reasons were 27.1% (950,600)** of **3.5M** first residence permits issued in the EU. [[Eurostat](https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250912-2)]
+- **France:** In 2019, **15.3%** of marriages were mixed-nationality (**32,430 / 212,415**). [[INED](https://www.ined.fr/en/everything_about_population/demographic-facts-sheets/faq/mixed-marriages-france)]
+
+### B) Africa ⇄ strong-passport regions already have massive migration ties (liquidity foundation)
+
+- **African-born migrants living outside Africa (2020):** Europe (~**11M**), Asia (~**5M**), Northern America (~**3M**). [[IOM World Migration Report 2024 — Africa chapter (UN DESA migrant stock)](https://worldmigrationreport.iom.int/what-we-do/world-migration-report-2024-chapter-3/africa)]
+
+## “Strong passport” targeting: which sponsor countries matter (and why)
+
+Use passport strength to define **value proposition** (mobility + rights + stability), but keep the product framed as **relationship-first + safety-first**.
+
+### Tier 1 sponsor markets (strong passports, high immigration infrastructure)
+
+- **U.S., Canada, U.K., EU Schengen** (esp. France/Germany/Netherlands/Sweden/Italy/Spain), **Australia/NZ**
+
+### Why these markets are attractive (feature implications)
+
+- Clear legal pathways (partner/spouse visas, family reunification)
+- Ability to travel for in-person verification / visits
+- Higher willingness to pay for safety + concierge + compliance
+
+## Immigration reality check: “marriage = passport” is usually false (but “marriage = residence pathway” is often true)
+
+This section is meant to keep messaging legally and reputationally safe.
+
+### United States
+
+- Marriage to a U.S. citizen **does not automatically grant citizenship**. It can shorten the *naturalization timeline* after becoming a lawful permanent resident (LPR).
+- USCIS: spouses may be eligible to naturalize after being an LPR for **at least 3 years** (plus other requirements). [[USCIS](https://www.uscis.gov/citizenship/learn-about-citizenship/citizenship-and-naturalization/i-am-married-to-a-us-citizen)]
+
+### Canada
+
+- IRCC explicitly: marrying a Canadian **doesn’t** give citizenship; there is **no special citizenship process** for spouses. [[IRCC](https://ircc.canada.ca/english/helpcentre/answer.asp?qnum=357&top=5)]
+
+### United Kingdom
+
+- The UK has a **minimum income requirement** for partner visa sponsorship: typically **£29,000/year**. [[UK House of Commons Library](https://commonslibrary.parliament.uk/research-briefings/sn06724/)]
+
+### France (example EU country with explicit marriage-to-nationality rules)
+
+- Service-Public (France): eligibility can depend on circumstances; generally **4 years** married (sometimes **5** if spouse not registered in consular registers while living abroad), plus “community of life”, language, etc. [[Service-Public](https://www.service-public.gouv.fr/particuliers/vosdroits/F35500/0?lang=en)]
+
+## Cultural research + “how dating & marriage works” (how to build information into the product)
+
+You can treat this as a **knowledge graph + playbooks** layer that improves match quality, reduces scams, and increases outcomes.
+
+### What to capture per corridor (country A → country B)
+
+- **Courtship norms:** timeline to exclusivity, public vs private dating, family involvement
+- **Marriage decision-making:** who approves (parents/elders), required ceremonies, expected engagement period
+- **Money norms:** bride price / gifts / dowry expectations, who pays for what, taboo topics
+- **Communication style:** direct vs indirect, conflict norms, jealousy boundaries
+- **Religion & values:** marriage expectations, gender roles, divorce stigma, kids timeline
+- **Migration realities:** work authorization, settlement timelines, language requirements, costs
+
+### How to package it into product features
+
+- **Corridor playbooks** (read-only): “Dating norms: US ↔ Nigeria”, “UK ↔ Kenya”, etc.
+- **Conversation templates**: structured questions that surface dealbreakers early
+- **Expectation alignment modules**: relocation plan, finances, family expectations, children
+- **Risk education**: common scams per corridor + safe payment/visit rules
+- **Outcome checklists**: “first call”, “first visit”, “meet family”, “engagement”, “visa prep”
+
+### How to collect the information (defensible + scalable)
+
+- **Expert interviews**: immigration attorneys + diaspora matchmakers + community leaders
+- **Cohort surveys**: post-match “what worked / what went wrong” (with anonymization)
+- **Public sources**: government visa pages, official statistics, academic ethnography
+- **Community moderation**: “add a tip / upvote norms” + reputation for contributors
+
+## Additional feature ideas that strengthen credibility (not just “dating”)
+
+- **Compliance-first profile fields**: sponsor income constraints (where relevant), willingness-to-relocate, prior marriages, children, language
+- **Verification bundles**: liveness + ID + optional third-party background checks (jurisdiction-dependent)
+- **In-app “relationship milestones”**: prevent premature money requests and reduce fraud
+- **Safety ops**: fast report SLA + corridor-specific fraud patterns
+
+# Resources
+
+- **Cross-border marriage prevalence (US, household proxy):** In 2011, **21% of married-couple households in the U.S. had at least one foreign-born spouse** (11.4M households). (U.S. Census Bureau)[https://www.census.gov/newsroom/archives/2013-pr/cb13-157.html]
+- **US “fiancé visa” volume (proxy for intent to marry across borders):** The U.S. issued **47,579 K-1 visas in FY 2024**. (USAFacts, sourced from U.S. Department of State)[https://www.usafacts.org/explainers/what-is-a-visa/visa-category/k-1/]
+- **Marriage-to-residency pipeline (US, spouse green cards):** DHS OHSS Yearbook tables show **hundreds of thousands** of people obtain lawful permanent resident status annually as **spouses of U.S. citizens** (e.g., **292,909 in FY 2017; 268,149 in FY 2018; 304,334 in FY 2019**). (DHS OHSS Yearbook, Table 6)[https://ohss.dhs.gov/topics/immigration/yearbook/2019/table6]
+- **UK family migration (partner visas are the main unit):** UK data syntheses show **partner visas are the vast majority of “family unification” visas**; between 2016–2024, **86%** of family unification visa holders were partners and **71% of partner-visa recipients were women**. (Migration Observatory, Oxford)[https://migrationobservatory.ox.ac.uk/resources/briefings/family-migration-to-the-uk/]
+- **France mixed-nationality marriages (proxy for demand for foreign spouses):** In 2019, **15.3%** of marriages celebrated in France were “mixed” (French-national + foreign-national), i.e. **32,430 mixed marriages out of 212,415 total**. (INED)[https://www.ined.fr/en/everything_about_population/demographic-facts-sheets/faq/mixed-marriages-france]
+    - INED also reports the foreign spouse’s nationality mix (for 2019): **North African 37%**, **European (non-French) 22%**, **sub-Saharan African 14%**, **Asian 12%**. (INED)[https://www.ined.fr/en/everything_about_population/demographic-facts-sheets/faq/mixed-marriages-france]
+- **EU residence permits (family formation/reunification scale):** In 2024, the EU issued **3.5M first residence permits** total; **family reasons were 27.1% (950,600)**. (Eurostat)[https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20250912-2]
+
+**Important caveat on “desire” stats:** most countries do **not** measure “desire to marry overseas” directly in official statistics. The closest reliable proxies are (1) mixed-nationality marriage rates and (2) partner/spouse visa issuances (fiancé visas, spouse visas, family reunification permits).
+
+---
+
+## Core System (Clean Version)
+
+### 1. Subscription Tiers
+
+- $10/month → Basic credits + limited swipes
+- $25/month → More credits + priority boosts
+- $50/month → High visibility + more daily reach
+
+👉 Subscriptions give **capacity**, not direct access to people.
+
+---
+
+### 2. Credits (Core Currency)
+
+Users can:
+
+- Buy credits
+- Earn credits (optional gamification)
+- Use credits to:
+    - Send priority requests
+    - Boost profile visibility
+    - Unlock premium interactions
+
+---
+
+### 3. “Priority Request” Mechanic (Your Key Idea)
+
+Instead of normal swiping:
+
+- You send a **request + credits attached**
+- The receiver sees:
+    - Your profile
+    - The attached credits
+
+They can:
+
+- Accept → match opens, they earn credits
+- Decline → nothing happens
+- Ignore → expires
+
+👉 This keeps **consent intact**.
+
+---
+
+### 4. Cashout System
+
+- Credits convert to real money
+- Users can withdraw after hitting a threshold
+
+⚠️ Important:
+
+- You must avoid making this feel like “paying for attention”
+- Frame it as:
+    - “Compensation for time/engagement”
+    - “Creator-style monetization”
+
+---
+
+## Where This Gets Dangerous (Be Careful)
+
+### 🚩 1. Gender Imbalance Problem
+
+If mostly men pay and women earn:
+
+- It becomes a **marketplace, not dating**
+- Can collapse into spam + low-quality interactions
+
+👉 Fix:
+
+- Incentivize **both sides**
+- Add quality filters, not just money
+
+---
+
+### 🚩 2. Low-Quality Spam
+
+People might just:
+
+- Blast credits everywhere
+
+👉 Fix:
+
+- Limit daily sends
+- Add **reputation score**
+- Increase cost per ignore
+
+---
+
+### 🚩 3. App Store & Legal Risk
+
+Platforms like Apple and Google may reject apps that:
+
+- Look like escorting
+- Monetize human interaction directly
+
+👉 Fix positioning:
+
+- “Premium social discovery”
+- “Creator-style interaction economy”
+- NOT “pay people to talk”
+
+---
+
+## What Makes This Actually Interesting
+
+This could work if you lean into:
+
+### 🔹 Scarcity + Intent
+
+- Sending a request costs something → higher intent
+- Less ghosting
+
+### 🔹 Monetized Attention
+
+- People value their time
+- You’re creating a **signal filter**
+
+### 🔹 Global Angle (Your Advantage)
+
+Given your background with payments + crypto:
+
+- You can enable **cross-border payouts**
+- Especially powerful in emerging markets
+
+Market on Tiktok
+
+https://www.tiktok.com/@datetiktok1/video/7226936499575524614
+
+https://www.tiktok.com/@mayapart1000/video/7618292362694937886
