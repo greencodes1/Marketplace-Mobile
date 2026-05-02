@@ -562,9 +562,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   title: {
-    fontSize: 24,
+    fontSize: 28,
     fontFamily: "Nunito_700Bold",
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
   },
   creditBtn: {
     flexDirection: "row",
@@ -612,9 +612,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     gap: 4,
-    paddingVertical: 14,
+    paddingVertical: 16,
     borderRadius: 14,
-    borderWidth: 1,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 6,
+    elevation: 1,
   },
   statValue: { fontSize: 20, fontFamily: "Nunito_700Bold" },
   statLabel: {

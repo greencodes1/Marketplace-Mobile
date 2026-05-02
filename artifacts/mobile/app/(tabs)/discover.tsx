@@ -142,48 +142,33 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
           style={[
             styles.mockCard,
             {
-              backgroundColor: colors.secondary,
+              backgroundColor: colors.card,
               borderColor: colors.border,
               transform: [{ rotate: cardTilt }, { translateX: handX }],
             },
           ]}
         >
           {/* PASS label */}
-          <Animated.View
-            style={[styles.mockLabel, styles.mockLabelLeft, { opacity: passOpacity }]}
-          >
-            <Text style={[styles.mockLabelTextPass]}>PASS</Text>
+          <Animated.View style={[styles.mockLabel, styles.mockLabelLeft, { opacity: passOpacity }]}>
+            <Text style={styles.mockLabelTextPass}>PASS</Text>
           </Animated.View>
 
-          {/* Mock card content */}
-          <View style={[styles.mockCardLeft, { backgroundColor: "#A03060" }]}>
-            <View style={styles.mockAvatar}>
+          {/* Mock card content — matches new card layout */}
+          <View style={styles.mockCardInner}>
+            <View style={[styles.mockAvatar, { backgroundColor: "#A03060" }]}>
               <Text style={styles.mockAvatarText}>AM</Text>
             </View>
-            <Text style={styles.mockOrigin}>Lagos</Text>
-            <Text style={styles.mockArrow}>↓</Text>
-            <Text style={styles.mockDest}>NYC</Text>
-          </View>
-          <View style={styles.mockCardRight}>
-            <Text style={[styles.mockName, { color: colors.foreground }]}>
-              Amara, 27
-            </Text>
-            <Text style={[styles.mockOcc, { color: colors.mutedForeground }]}>
-              Software Engineer
-            </Text>
-            <View
-              style={[styles.mockBadge, { backgroundColor: "#FDEEF1" }]}
-            >
-              <Text style={{ fontSize: 10, color: "#C4526A", fontFamily: "Nunito_600SemiBold" }}>
-                Marriage
-              </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.mockName, { color: colors.foreground }]}>Amara, 27</Text>
+              <Text style={[styles.mockOcc, { color: colors.mutedForeground }]}>Software Engineer</Text>
+              <View style={[styles.mockCorridorRow, { backgroundColor: colors.secondary }]}>
+                <Text style={[styles.mockCorridorText, { color: colors.foreground }]}>Lagos → New York</Text>
+              </View>
             </View>
           </View>
 
           {/* LIKE label */}
-          <Animated.View
-            style={[styles.mockLabel, styles.mockLabelRight, { opacity: likeOpacity }]}
-          >
+          <Animated.View style={[styles.mockLabel, styles.mockLabelRight, { opacity: likeOpacity }]}>
             <Text style={styles.mockLabelTextLike}>LIKE</Text>
           </Animated.View>
         </Animated.View>
@@ -434,96 +419,87 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         styles.card,
         {
           backgroundColor: colors.card,
-          borderColor: colors.border,
+          shadowColor: "#000",
           transform: [{ translateX: pan }, { rotate }],
         },
       ]}
     >
-      {/* LEFT corridor section */}
-      <View style={[styles.cardLeft, { backgroundColor: profile.avatarColor }]}>
-        <View style={styles.avatarCircle}>
+      {/* Top: avatar + name + verification */}
+      <View style={styles.cardTop}>
+        <View style={[styles.avatarCircle, { backgroundColor: profile.avatarColor }]}>
           <Text style={styles.avatarInitials}>{profile.initials}</Text>
         </View>
-        <View style={styles.pathRow}>
-          <View style={[styles.pathDot, styles.pathDotOrigin]} />
-          <View style={styles.pathLine} />
-          <Feather name="navigation" size={8} color="rgba(255,255,255,0.9)" />
+        <View style={styles.cardTopMeta}>
+          <View style={styles.nameRow}>
+            <Text style={[styles.cardName, { color: colors.foreground }]} numberOfLines={1}>
+              {profile.name}, {profile.age}
+            </Text>
+            <VerificationBadge level={profile.verificationLevel} compact />
+          </View>
+          <Text style={[styles.cardOccupation, { color: colors.mutedForeground }]} numberOfLines={1}>
+            {profile.occupation}
+          </Text>
         </View>
-        <Text style={styles.originText} numberOfLines={1}>
+      </View>
+
+      {/* Corridor path */}
+      <View style={[styles.corridorRow, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+        <Text style={[styles.corridorCity, { color: colors.foreground }]} numberOfLines={1}>
           {originCity.trim()}
         </Text>
-        <Text style={styles.arrowText}>↓</Text>
-        <Text style={styles.destText} numberOfLines={2}>
+        <Feather name="arrow-right" size={13} color={colors.primary} />
+        <Text style={[styles.corridorCity, { color: colors.foreground }]} numberOfLines={1}>
           {destCity}
         </Text>
       </View>
 
-      {/* RIGHT content section */}
-      <View style={styles.cardRight}>
-        <View style={styles.nameRow}>
-          <Text
-            style={[styles.cardName, { color: colors.foreground }]}
-            numberOfLines={1}
-          >
-            {profile.name}, {profile.age}
-          </Text>
-          <VerificationBadge level={profile.verificationLevel} compact />
-        </View>
-        <Text
-          style={[styles.cardOccupation, { color: colors.mutedForeground }]}
-          numberOfLines={1}
-        >
-          {profile.occupation}
-        </Text>
-        <View style={styles.badgeRow}>
-          <IntentBadge intent={profile.intent} />
-          {profile.religion ? (
-            <View style={[styles.chip, { backgroundColor: colors.secondary }]}>
-              <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
-                {profile.religion}
-              </Text>
-            </View>
-          ) : null}
-        </View>
-        <Text
-          style={[styles.cardBio, { color: colors.mutedForeground }]}
-          numberOfLines={2}
-        >
-          {profile.bio}
-        </Text>
-        <View style={styles.cardActions}>
-          <Pressable
-            onPress={(e) => {
-              e.stopPropagation?.();
-              commitLike();
-            }}
-            style={[styles.actionBtn, { backgroundColor: "#FDEEF1" }]}
-          >
-            <Feather name="heart" size={13} color="#C4526A" />
-            <Text style={[styles.actionBtnText, { color: "#C4526A" }]}>Like</Text>
-          </Pressable>
-          <Pressable
-            onPress={(e) => {
-              e.stopPropagation?.();
-              router.push(`/request/${profile.id}`);
-            }}
-            style={[styles.actionBtn, { backgroundColor: colors.secondary }]}
-          >
-            <Feather name="zap" size={13} color="#D4A040" />
-            <Text style={[styles.actionBtnText, { color: colors.foreground }]}>
-              Request
+      {/* Badges */}
+      <View style={styles.badgeRow}>
+        <IntentBadge intent={profile.intent} />
+        {profile.religion ? (
+          <View style={[styles.chip, { backgroundColor: colors.muted }]}>
+            <Text style={[styles.chipText, { color: colors.mutedForeground }]}>
+              {profile.religion}
             </Text>
-          </Pressable>
-        </View>
+          </View>
+        ) : null}
+      </View>
+
+      {/* Bio */}
+      <Text style={[styles.cardBio, { color: colors.mutedForeground }]} numberOfLines={2}>
+        {profile.bio}
+      </Text>
+
+      {/* Divider */}
+      <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
+
+      {/* Actions */}
+      <View style={styles.cardActions}>
+        <Pressable
+          onPress={(e) => { e.stopPropagation?.(); commitPass(); }}
+          style={[styles.passBtn, { borderColor: colors.border }]}
+        >
+          <Feather name="x" size={18} color={colors.mutedForeground} />
+        </Pressable>
+        <Pressable
+          onPress={(e) => { e.stopPropagation?.(); commitLike(); }}
+          style={[styles.likeBtn, { backgroundColor: colors.primary }]}
+        >
+          <Feather name="heart" size={16} color="#FFFFFF" />
+          <Text style={styles.likeBtnText}>Like — Free</Text>
+        </Pressable>
+        <Pressable
+          onPress={(e) => { e.stopPropagation?.(); router.push(`/request/${profile.id}`); }}
+          style={[styles.zapBtn, { backgroundColor: "#FFF8EC", borderColor: "#F0D88A" }]}
+        >
+          <Feather name="zap" size={16} color="#D4A040" />
+        </Pressable>
       </View>
 
       {/* Swipe overlays */}
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.swipeOverlay,
-          { backgroundColor: "rgba(196,82,106,0.1)", opacity: likeOpacity },
-        ]}
+        style={[styles.swipeOverlay, { backgroundColor: "rgba(196,82,106,0.08)", opacity: likeOpacity }]}
       >
         <View style={[styles.swipeLabelBox, { borderColor: "#C4526A" }]}>
           <Text style={[styles.swipeLabelText, { color: "#C4526A" }]}>LIKE</Text>
@@ -531,14 +507,10 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
       </Animated.View>
       <Animated.View
         pointerEvents="none"
-        style={[
-          styles.swipeOverlay,
-          styles.swipeOverlayRight,
-          { backgroundColor: "rgba(200,50,50,0.08)", opacity: passOpacity },
-        ]}
+        style={[styles.swipeOverlay, styles.swipeOverlayRight, { backgroundColor: "rgba(80,80,80,0.06)", opacity: passOpacity }]}
       >
-        <View style={[styles.swipeLabelBox, { borderColor: "#E53E3E" }]}>
-          <Text style={[styles.swipeLabelText, { color: "#E53E3E" }]}>PASS</Text>
+        <View style={[styles.swipeLabelBox, { borderColor: "#888" }]}>
+          <Text style={[styles.swipeLabelText, { color: "#888" }]}>PASS</Text>
         </View>
       </Animated.View>
     </Animated.View>
@@ -777,94 +749,84 @@ const styles = StyleSheet.create({
 
   // Feed card
   card: {
-    flexDirection: "row",
     marginHorizontal: 16,
     marginVertical: 6,
     borderRadius: 18,
-    borderWidth: 1,
     overflow: "hidden",
-    height: 176,
-    shadowColor: "#000",
+    padding: 16,
+    gap: 12,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
   },
-  cardLeft: {
-    width: 112,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    gap: 4,
-  },
+  cardTop: { flexDirection: "row", alignItems: "center", gap: 14 },
   avatarCircle: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "rgba(255,255,255,0.25)",
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
+    flexShrink: 0,
   },
-  avatarInitials: { fontSize: 18, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
-  pathRow: { flexDirection: "row", alignItems: "center", gap: 3, marginBottom: 2 },
-  pathDot: { width: 5, height: 5, borderRadius: 2.5 },
-  pathDotOrigin: { backgroundColor: "rgba(255,255,255,0.7)" },
-  pathLine: { width: 20, height: 1.5, backgroundColor: "rgba(255,255,255,0.35)" },
-  originText: {
-    fontSize: 10,
-    fontFamily: "Nunito_600SemiBold",
-    color: "rgba(255,255,255,0.95)",
-    textAlign: "center",
-  },
-  arrowText: { fontSize: 10, color: "rgba(255,255,255,0.5)" },
-  destText: {
-    fontSize: 9,
-    fontFamily: "Nunito_500Medium",
-    color: "rgba(255,255,255,0.75)",
-    textAlign: "center",
-    lineHeight: 13,
-  },
-  cardRight: {
-    flex: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
-    justifyContent: "space-between",
-  },
+  avatarInitials: { fontSize: 19, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
+  cardTopMeta: { flex: 1, gap: 2 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  cardName: { fontSize: 16, fontFamily: "Nunito_700Bold", flex: 1 },
-  cardOccupation: { fontSize: 12, fontFamily: "Nunito_400Regular", marginTop: 2 },
-  badgeRow: { flexDirection: "row", gap: 6, flexWrap: "wrap", marginTop: 5 },
-  chip: { paddingHorizontal: 7, paddingVertical: 3, borderRadius: 6 },
-  chipText: { fontSize: 10, fontFamily: "Nunito_500Medium" },
-  cardBio: {
-    fontSize: 11,
-    fontFamily: "Nunito_400Regular",
-    lineHeight: 15,
-    marginTop: 4,
-    flex: 1,
+  cardName: { fontSize: 17, fontFamily: "Nunito_700Bold", flex: 1 },
+  cardOccupation: { fontSize: 13, fontFamily: "Nunito_400Regular" },
+  corridorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    borderWidth: 1,
   },
-  cardActions: { flexDirection: "row", gap: 7, marginTop: 8 },
-  actionBtn: {
+  corridorCity: { fontSize: 13, fontFamily: "Nunito_600SemiBold", flex: 1 },
+  badgeRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  chip: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 },
+  chipText: { fontSize: 11, fontFamily: "Nunito_500Medium" },
+  cardBio: {
+    fontSize: 13,
+    fontFamily: "Nunito_400Regular",
+    lineHeight: 19,
+  },
+  cardDivider: { height: 1 },
+  cardActions: { flexDirection: "row", gap: 8, alignItems: "center" },
+  passBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  likeBtn: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
-    paddingVertical: 7,
-    borderRadius: 9,
+    gap: 7,
+    paddingVertical: 12,
+    borderRadius: 22,
   },
-  actionBtnText: { fontSize: 12, fontFamily: "Nunito_600SemiBold" },
+  likeBtnText: { fontSize: 14, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
+  zapBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   swipeOverlay: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
+    top: 0, left: 0, right: 0, bottom: 0,
     alignItems: "flex-start",
     justifyContent: "center",
     paddingLeft: 18,
+    borderRadius: 18,
   },
   swipeOverlayRight: { alignItems: "flex-end", paddingLeft: 0, paddingRight: 18 },
   swipeLabelBox: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 2.5 },
@@ -923,53 +885,35 @@ const styles = StyleSheet.create({
   // Mini card in tutorial
   mockCard: {
     width: "100%",
-    height: 90,
     borderRadius: 14,
     borderWidth: 1,
-    flexDirection: "row",
     overflow: "hidden",
+    padding: 12,
   },
-  mockCardLeft: {
-    width: 70,
+  mockCardInner: {
+    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 2,
-    paddingVertical: 8,
+    gap: 10,
   },
   mockAvatar: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: "rgba(255,255,255,0.25)",
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
+    flexShrink: 0,
   },
-  mockAvatarText: { fontSize: 10, fontFamily: "Nunito_700Bold", color: "#FFF" },
-  mockOrigin: {
-    fontSize: 8,
-    fontFamily: "Nunito_600SemiBold",
-    color: "rgba(255,255,255,0.9)",
-  },
-  mockArrow: { fontSize: 8, color: "rgba(255,255,255,0.5)" },
-  mockDest: {
-    fontSize: 7,
-    fontFamily: "Nunito_500Medium",
-    color: "rgba(255,255,255,0.7)",
-  },
-  mockCardRight: {
-    flex: 1,
-    padding: 10,
-    justifyContent: "center",
-    gap: 4,
-  },
+  mockAvatarText: { fontSize: 12, fontFamily: "Nunito_700Bold", color: "#FFF" },
   mockName: { fontSize: 13, fontFamily: "Nunito_700Bold" },
   mockOcc: { fontSize: 10, fontFamily: "Nunito_400Regular" },
-  mockBadge: {
-    alignSelf: "flex-start",
+  mockCorridorRow: {
+    marginTop: 4,
     paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: 5,
+    paddingVertical: 3,
+    borderRadius: 6,
+    alignSelf: "flex-start",
   },
+  mockCorridorText: { fontSize: 9, fontFamily: "Nunito_600SemiBold" },
   mockLabel: {
     position: "absolute",
     top: 0,

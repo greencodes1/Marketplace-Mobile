@@ -42,87 +42,67 @@ export default function MessagesScreen() {
           },
         ]}
       >
-        <Text style={[styles.title, { color: colors.foreground }]}>
-          Messages
-        </Text>
-        <Pressable
-          style={[styles.filterBtn, { backgroundColor: colors.secondary }]}
-        >
-          <Feather name="filter" size={14} color={colors.mutedForeground} />
-        </Pressable>
+        <Text style={[styles.title, { color: colors.foreground }]}>Messages</Text>
       </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[styles.content, { paddingBottom: bottomPad }]}
+        contentContainerStyle={{ paddingBottom: bottomPad, flexGrow: 1 }}
       >
         {MOCK_MATCHES.length === 0 && (
           <View style={styles.emptyState}>
-            <Feather
-              name="message-circle"
-              size={32}
-              color={colors.mutedForeground}
-            />
+            <View style={[styles.emptyIcon, { backgroundColor: colors.muted }]}>
+              <Feather name="message-circle" size={28} color={colors.mutedForeground} />
+            </View>
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>
               No conversations yet
             </Text>
-            <Text
-              style={[styles.emptyDesc, { color: colors.mutedForeground }]}
-            >
-              Accept a request to start chatting with a verified match
+            <Text style={[styles.emptyDesc, { color: colors.mutedForeground }]}>
+              Accept a request on the Requests tab to start chatting with a verified match.
             </Text>
           </View>
         )}
 
-        {MOCK_MATCHES.map((match) => (
+        {MOCK_MATCHES.map((match, index) => (
           <Pressable
             key={match.id}
             onPress={() => router.push(`/chat/${match.profile.id}`)}
-            style={[styles.row, { borderBottomColor: colors.border }]}
+            style={({ pressed }) => [
+              styles.row,
+              {
+                borderBottomColor: colors.border,
+                borderBottomWidth: index < MOCK_MATCHES.length - 1 ? 1 : 0,
+                backgroundColor: pressed ? colors.muted : colors.background,
+              },
+            ]}
           >
             <View style={styles.avatarWrap}>
               <View
-                style={[
-                  styles.avatar,
-                  { backgroundColor: match.profile.avatarColor },
-                ]}
+                style={[styles.avatar, { backgroundColor: match.profile.avatarColor }]}
               >
                 <Text style={styles.avatarText}>{match.profile.initials}</Text>
               </View>
               {match.unread > 0 && (
-                <View
-                  style={[
-                    styles.unreadDot,
-                    { backgroundColor: colors.primary },
-                  ]}
-                />
+                <View style={[styles.onlineDot, { backgroundColor: colors.primary, borderColor: colors.background }]} />
               )}
             </View>
 
-            <View style={styles.rowContent}>
+            <View style={styles.rowBody}>
               <View style={styles.rowTop}>
                 <Text style={[styles.name, { color: colors.foreground }]}>
                   {match.profile.name}
                 </Text>
-                <Text
-                  style={[styles.time, { color: colors.mutedForeground }]}
-                >
+                <Text style={[styles.time, { color: colors.mutedForeground }]}>
                   {timeAgo(match.lastMessageAt)}
                 </Text>
               </View>
               <View style={styles.rowBottom}>
                 <Text
                   style={[
-                    styles.lastMessage,
+                    styles.preview,
                     {
-                      color:
-                        match.unread > 0
-                          ? colors.foreground
-                          : colors.mutedForeground,
-                      fontFamily:
-                        match.unread > 0
-                          ? "Nunito_500Medium"
-                          : "Nunito_400Regular",
+                      color: match.unread > 0 ? colors.foreground : colors.mutedForeground,
+                      fontFamily: match.unread > 0 ? "Nunito_600SemiBold" : "Nunito_400Regular",
                     },
                   ]}
                   numberOfLines={1}
@@ -130,20 +110,8 @@ export default function MessagesScreen() {
                   {match.lastMessage}
                 </Text>
                 {match.unread > 0 && (
-                  <View
-                    style={[
-                      styles.unreadBadge,
-                      { backgroundColor: colors.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.unreadCount,
-                        { color: colors.primaryForeground },
-                      ]}
-                    >
-                      {match.unread}
-                    </Text>
+                  <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+                    <Text style={styles.badgeText}>{match.unread}</Text>
                   </View>
                 )}
               </View>
@@ -152,14 +120,10 @@ export default function MessagesScreen() {
         ))}
 
         {MOCK_MATCHES.length > 0 && (
-          <View
-            style={[styles.safetyNote, { backgroundColor: colors.secondary }]}
-          >
-            <Feather name="shield" size={14} color={colors.primary} />
-            <Text
-              style={[styles.safetyText, { color: colors.mutedForeground }]}
-            >
-              All chats are within Abroad. Off-platform contact requires mutual consent.
+          <View style={[styles.notice, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Feather name="shield" size={13} color={colors.primary} />
+            <Text style={[styles.noticeText, { color: colors.mutedForeground }]}>
+              All conversations are private and within Abroad. Off-platform contact requires mutual consent.
             </Text>
           </View>
         )}
@@ -171,75 +135,77 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 14,
+    paddingHorizontal: 24,
+    paddingBottom: 16,
     borderBottomWidth: 1,
   },
-  title: {
-    fontSize: 24,
-    fontFamily: "Nunito_700Bold",
-    letterSpacing: -0.3,
-  },
-  filterBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+  title: { fontSize: 28, fontFamily: "Nunito_700Bold", letterSpacing: -0.5 },
+
+  emptyState: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
+    paddingHorizontal: 48,
+    paddingVertical: 80,
+    gap: 12,
   },
-  content: { flexGrow: 1 },
+  emptyIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 4,
+  },
+  emptyTitle: { fontSize: 18, fontFamily: "Nunito_700Bold", textAlign: "center" },
+  emptyDesc: {
+    fontSize: 14,
+    fontFamily: "Nunito_400Regular",
+    textAlign: "center",
+    lineHeight: 21,
+  },
+
   row: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     paddingVertical: 14,
-    borderBottomWidth: 1,
     gap: 14,
   },
   avatarWrap: { position: "relative" },
   avatar: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     alignItems: "center",
     justifyContent: "center",
   },
-  avatarText: {
-    fontSize: 19,
-    fontFamily: "Nunito_700Bold",
-    color: "#FFFFFF",
-  },
-  unreadDot: {
+  avatarText: { fontSize: 18, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
+  onlineDot: {
     position: "absolute",
     bottom: 1,
     right: 1,
-    width: 14,
-    height: 14,
+    width: 13,
+    height: 13,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#FFF6F7",
   },
-  rowContent: { flex: 1, gap: 4 },
+  rowBody: { flex: 1, gap: 3 },
   rowTop: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
-  name: {
-    fontSize: 15,
-    fontFamily: "Nunito_600SemiBold",
-  },
+  name: { fontSize: 15, fontFamily: "Nunito_700Bold" },
   time: { fontSize: 12, fontFamily: "Nunito_400Regular" },
   rowBottom: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: 8,
   },
-  lastMessage: { fontSize: 13, flex: 1, marginRight: 8 },
-  unreadBadge: {
+  preview: { fontSize: 13, flex: 1 },
+  badge: {
     minWidth: 20,
     height: 20,
     borderRadius: 10,
@@ -247,32 +213,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  unreadCount: { fontSize: 11, fontFamily: "Nunito_700Bold" },
-  safetyNote: {
+  badgeText: { fontSize: 11, fontFamily: "Nunito_700Bold", color: "#FFFFFF" },
+
+  notice: {
     flexDirection: "row",
-    gap: 8,
-    margin: 16,
-    padding: 12,
-    borderRadius: 10,
+    gap: 10,
+    margin: 20,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
     alignItems: "flex-start",
   },
-  safetyText: {
+  noticeText: {
     fontSize: 12,
     fontFamily: "Nunito_400Regular",
     flex: 1,
-    lineHeight: 17,
-  },
-  emptyState: {
-    alignItems: "center",
-    paddingVertical: 80,
-    gap: 12,
-    paddingHorizontal: 40,
-  },
-  emptyTitle: { fontSize: 18, fontFamily: "Nunito_600SemiBold" },
-  emptyDesc: {
-    fontSize: 14,
-    fontFamily: "Nunito_400Regular",
-    textAlign: "center",
-    lineHeight: 20,
+    lineHeight: 18,
   },
 });

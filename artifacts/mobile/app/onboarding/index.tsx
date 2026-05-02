@@ -19,19 +19,16 @@ import { useColors } from "@/hooks/useColors";
 
 type Intent = "marriage" | "long-term" | "dating" | "friendship";
 
-const INTENT_OPTIONS: { value: Intent; label: string; desc: string }[] = [
-  { value: "marriage", label: "Marriage", desc: "Seeking a life partner" },
-  {
-    value: "long-term",
-    label: "Long-term",
-    desc: "Serious relationship with future potential",
-  },
-  { value: "dating", label: "Dating", desc: "Getting to know someone first" },
-  {
-    value: "friendship",
-    label: "Friendship",
-    desc: "Building genuine connection",
-  },
+const INTENT_OPTIONS: {
+  value: Intent;
+  label: string;
+  desc: string;
+  emoji: string;
+}[] = [
+  { value: "marriage", label: "Marriage", desc: "Seeking a life partner", emoji: "💍" },
+  { value: "long-term", label: "Long-term", desc: "Serious, with future potential", emoji: "🌿" },
+  { value: "dating", label: "Dating", desc: "Getting to know each other first", emoji: "☕" },
+  { value: "friendship", label: "Friendship", desc: "Building genuine connection", emoji: "🤝" },
 ];
 
 const TIMELINE_OPTIONS = [
@@ -45,6 +42,8 @@ const RELOCATE_OPTIONS = [
   { value: "maybe", label: "Maybe, depends" },
   { value: "no", label: "Not planning to" },
 ];
+
+const STEPS = ["About you", "What you seek", "Your timeline", "Your story"];
 
 export default function OnboardingScreen() {
   const colors = useColors();
@@ -62,8 +61,7 @@ export default function OnboardingScreen() {
   const [relocate, setRelocate] = useState("");
   const [bio, setBio] = useState("");
 
-  const totalSteps = 4;
-  const steps = ["About you", "Your intent", "Your timeline", "Your story"];
+  const totalSteps = STEPS.length;
 
   async function handleNext() {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -77,14 +75,19 @@ export default function OnboardingScreen() {
         country,
         occupation,
         intent: (intent as Intent) || "long-term",
-        timeline:
-          (timeline as "0-3months" | "3-12months" | "12months+") ||
-          "3-12months",
+        timeline: (timeline as "0-3months" | "3-12months" | "12months+") || "3-12months",
         willingToRelocate: (relocate as "yes" | "no" | "maybe") || "maybe",
         bio,
         isOnboarded: true,
       });
       router.replace("/(tabs)/discover");
+    }
+  }
+
+  function handleBack() {
+    if (step > 0) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setStep((s) => s - 1);
     }
   }
 
@@ -106,231 +109,231 @@ export default function OnboardingScreen() {
           styles.container,
           {
             paddingTop: insets.top + (Platform.OS === "web" ? 67 : 24),
-            paddingBottom: insets.bottom + 40,
+            paddingBottom: insets.bottom + 48,
           },
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.header}>
+        {/* Top bar */}
+        <View style={styles.topBar}>
+          {step > 0 ? (
+            <Pressable onPress={handleBack} style={styles.backBtn}>
+              <Feather name="arrow-left" size={20} color={colors.foreground} />
+            </Pressable>
+          ) : (
+            <View style={styles.backBtn} />
+          )}
           <Text style={[styles.wordmark, { color: colors.primary }]}>Abroad</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Cross-border connections, built on trust
+          <Text style={[styles.stepCounter, { color: colors.mutedForeground }]}>
+            {step + 1} / {totalSteps}
           </Text>
         </View>
 
-        <View style={styles.progressRow}>
-          {Array.from({ length: totalSteps }).map((_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.progressDot,
-                {
-                  backgroundColor: i <= step ? colors.primary : colors.border,
-                  width: i === step ? 24 : 8,
-                },
-              ]}
-            />
-          ))}
+        {/* Progress track */}
+        <View style={[styles.trackWrap, { backgroundColor: colors.border }]}>
+          <View
+            style={[
+              styles.trackFill,
+              {
+                backgroundColor: colors.primary,
+                width: `${((step + 1) / totalSteps) * 100}%`,
+              },
+            ]}
+          />
         </View>
 
+        {/* Step label */}
         <Text style={[styles.stepLabel, { color: colors.mutedForeground }]}>
-          Step {step + 1} of {totalSteps} — {steps[step]}
+          {STEPS[step].toUpperCase()}
         </Text>
 
+        {/* ── Step 0: About you ── */}
         {step === 0 && (
           <View style={styles.stepContent}>
-            <Text style={[styles.stepTitle, { color: colors.foreground }]}>
+            <Text style={[styles.heading, { color: colors.foreground }]}>
               Tell us about yourself
             </Text>
+            <Text style={[styles.subheading, { color: colors.mutedForeground }]}>
+              This is what others will see on your profile.
+            </Text>
+
             {[
-              { value: name, setter: setName, placeholder: "Your name", keyboard: "default" as const },
-              { value: age, setter: setAge, placeholder: "Your age", keyboard: "number-pad" as const },
-              { value: location, setter: setLocation, placeholder: "Your city (e.g. New York)", keyboard: "default" as const },
-              { value: country, setter: setCountry, placeholder: "Your country", keyboard: "default" as const },
-              { value: occupation, setter: setOccupation, placeholder: "Your occupation", keyboard: "default" as const },
+              { value: name, setter: setName, label: "Full name", keyboard: "default" as const },
+              { value: age, setter: setAge, label: "Age", keyboard: "number-pad" as const },
+              { value: location, setter: setLocation, label: "City (e.g. Lagos)", keyboard: "default" as const },
+              { value: country, setter: setCountry, label: "Country", keyboard: "default" as const },
+              { value: occupation, setter: setOccupation, label: "Occupation", keyboard: "default" as const },
             ].map((field) => (
-              <TextInput
-                key={field.placeholder}
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.card,
-                    borderColor: colors.border,
-                    color: colors.foreground,
-                  },
-                ]}
-                placeholder={field.placeholder}
-                placeholderTextColor={colors.mutedForeground}
-                value={field.value}
-                onChangeText={field.setter}
-                keyboardType={field.keyboard}
-              />
+              <View key={field.label} style={styles.fieldWrap}>
+                <Text style={[styles.fieldLabel, { color: colors.mutedForeground }]}>
+                  {field.label}
+                </Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    {
+                      backgroundColor: colors.card,
+                      borderColor: colors.border,
+                      color: colors.foreground,
+                    },
+                  ]}
+                  placeholderTextColor={colors.mutedForeground}
+                  value={field.value}
+                  onChangeText={field.setter}
+                  keyboardType={field.keyboard}
+                  autoCapitalize="words"
+                />
+              </View>
             ))}
           </View>
         )}
 
+        {/* ── Step 1: Intent ── */}
         {step === 1 && (
           <View style={styles.stepContent}>
-            <Text style={[styles.stepTitle, { color: colors.foreground }]}>
+            <Text style={[styles.heading, { color: colors.foreground }]}>
               What are you looking for?
             </Text>
-            <Text style={[styles.stepDesc, { color: colors.mutedForeground }]}>
+            <Text style={[styles.subheading, { color: colors.mutedForeground }]}>
               Be honest — this helps us match you with people who share your goals.
             </Text>
-            {INTENT_OPTIONS.map((opt) => (
-              <Pressable
-                key={opt.value}
-                onPress={() => {
-                  setIntent(opt.value);
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-                style={[
-                  styles.optionCard,
-                  {
-                    backgroundColor:
-                      intent === opt.value ? colors.primary : colors.card,
-                    borderColor:
-                      intent === opt.value ? colors.primary : colors.border,
-                  },
-                ]}
-              >
-                <Text
+            {INTENT_OPTIONS.map((opt) => {
+              const active = intent === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => {
+                    setIntent(opt.value);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }}
                   style={[
-                    styles.optionLabel,
+                    styles.intentCard,
                     {
-                      color:
-                        intent === opt.value
-                          ? colors.primaryForeground
-                          : colors.foreground,
+                      backgroundColor: active ? colors.primary : colors.card,
+                      borderColor: active ? colors.primary : colors.border,
                     },
                   ]}
                 >
-                  {opt.label}
-                </Text>
-                <Text
-                  style={[
-                    styles.optionDesc,
-                    {
-                      color:
-                        intent === opt.value
-                          ? "rgba(255,255,255,0.8)"
-                          : colors.mutedForeground,
-                    },
-                  ]}
-                >
-                  {opt.desc}
-                </Text>
-              </Pressable>
-            ))}
+                  <Text style={styles.intentEmoji}>{opt.emoji}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.intentLabel,
+                        { color: active ? "#FFFFFF" : colors.foreground },
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.intentDesc,
+                        { color: active ? "rgba(255,255,255,0.75)" : colors.mutedForeground },
+                      ]}
+                    >
+                      {opt.desc}
+                    </Text>
+                  </View>
+                  {active && (
+                    <Feather name="check-circle" size={18} color="#FFFFFF" />
+                  )}
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
+        {/* ── Step 2: Timeline ── */}
         {step === 2 && (
           <View style={styles.stepContent}>
-            <Text style={[styles.stepTitle, { color: colors.foreground }]}>
+            <Text style={[styles.heading, { color: colors.foreground }]}>
               Your timeline
             </Text>
-            <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-              When are you ready to commit?
+            <Text style={[styles.subheading, { color: colors.mutedForeground }]}>
+              This helps avoid wasting each other's time.
             </Text>
-            {TIMELINE_OPTIONS.map((opt) => (
-              <Pressable
-                key={opt.value}
-                onPress={() => {
-                  setTimeline(opt.value);
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-                style={[
-                  styles.optionRow,
-                  {
-                    backgroundColor:
-                      timeline === opt.value ? colors.primary : colors.card,
-                    borderColor:
-                      timeline === opt.value ? colors.primary : colors.border,
-                  },
-                ]}
-              >
-                <Text
+
+            <Text style={[styles.groupLabel, { color: colors.mutedForeground }]}>
+              WHEN ARE YOU READY TO COMMIT?
+            </Text>
+            {TIMELINE_OPTIONS.map((opt) => {
+              const active = timeline === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => {
+                    setTimeline(opt.value);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }}
                   style={[
-                    styles.optionLabel,
+                    styles.rowOption,
                     {
-                      color:
-                        timeline === opt.value
-                          ? colors.primaryForeground
-                          : colors.foreground,
+                      backgroundColor: active ? colors.primary : colors.card,
+                      borderColor: active ? colors.primary : colors.border,
                     },
                   ]}
                 >
-                  {opt.label}
-                </Text>
-                {timeline === opt.value && (
-                  <Feather
-                    name="check"
-                    size={16}
-                    color={colors.primaryForeground}
-                  />
-                )}
-              </Pressable>
-            ))}
+                  <Text
+                    style={[
+                      styles.rowOptionLabel,
+                      { color: active ? "#FFFFFF" : colors.foreground },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                  {active && <Feather name="check" size={16} color="#FFFFFF" />}
+                </Pressable>
+              );
+            })}
 
             <Text
               style={[
-                styles.sectionLabel,
-                { color: colors.mutedForeground, marginTop: 20 },
+                styles.groupLabel,
+                { color: colors.mutedForeground, marginTop: 24 },
               ]}
             >
-              Open to relocation?
+              OPEN TO RELOCATION?
             </Text>
-            {RELOCATE_OPTIONS.map((opt) => (
-              <Pressable
-                key={opt.value}
-                onPress={() => {
-                  setRelocate(opt.value);
-                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                }}
-                style={[
-                  styles.optionRow,
-                  {
-                    backgroundColor:
-                      relocate === opt.value ? colors.primary : colors.card,
-                    borderColor:
-                      relocate === opt.value ? colors.primary : colors.border,
-                  },
-                ]}
-              >
-                <Text
+            {RELOCATE_OPTIONS.map((opt) => {
+              const active = relocate === opt.value;
+              return (
+                <Pressable
+                  key={opt.value}
+                  onPress={() => {
+                    setRelocate(opt.value);
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }}
                   style={[
-                    styles.optionLabel,
+                    styles.rowOption,
                     {
-                      color:
-                        relocate === opt.value
-                          ? colors.primaryForeground
-                          : colors.foreground,
+                      backgroundColor: active ? colors.primary : colors.card,
+                      borderColor: active ? colors.primary : colors.border,
                     },
                   ]}
                 >
-                  {opt.label}
-                </Text>
-                {relocate === opt.value && (
-                  <Feather
-                    name="check"
-                    size={16}
-                    color={colors.primaryForeground}
-                  />
-                )}
-              </Pressable>
-            ))}
+                  <Text
+                    style={[
+                      styles.rowOptionLabel,
+                      { color: active ? "#FFFFFF" : colors.foreground },
+                    ]}
+                  >
+                    {opt.label}
+                  </Text>
+                  {active && <Feather name="check" size={16} color="#FFFFFF" />}
+                </Pressable>
+              );
+            })}
           </View>
         )}
 
+        {/* ── Step 3: Bio ── */}
         {step === 3 && (
           <View style={styles.stepContent}>
-            <Text style={[styles.stepTitle, { color: colors.foreground }]}>
+            <Text style={[styles.heading, { color: colors.foreground }]}>
               Tell your story
             </Text>
-            <Text style={[styles.stepDesc, { color: colors.mutedForeground }]}>
-              A few sentences about who you are and what matters to you. Be genuine.
+            <Text style={[styles.subheading, { color: colors.mutedForeground }]}>
+              A few sentences about who you are and what matters to you. Be genuine — authenticity attracts the right people.
             </Text>
             <TextInput
               style={[
@@ -341,43 +344,46 @@ export default function OnboardingScreen() {
                   color: colors.foreground,
                 },
               ]}
-              placeholder="e.g. I'm a software engineer in Chicago who values family and honest communication..."
+              placeholder="e.g. I'm a software engineer in Chicago who values family, honest communication, and long walks through new neighbourhoods..."
               placeholderTextColor={colors.mutedForeground}
               value={bio}
               onChangeText={setBio}
               multiline
-              numberOfLines={5}
               textAlignVertical="top"
             />
             <View
-              style={[styles.trustNote, { backgroundColor: colors.secondary }]}
+              style={[
+                styles.trustNote,
+                {
+                  backgroundColor: colors.card,
+                  borderColor: colors.border,
+                },
+              ]}
             >
               <Feather name="shield" size={14} color={colors.primary} />
-              <Text
-                style={[styles.trustText, { color: colors.mutedForeground }]}
-              >
+              <Text style={[styles.trustText, { color: colors.mutedForeground }]}>
                 Your profile is only visible to verified members with aligned intent.
               </Text>
             </View>
           </View>
         )}
 
+        {/* CTA */}
         <Pressable
           onPress={handleNext}
           disabled={!canNext()}
           style={[
-            styles.nextButton,
-            { backgroundColor: canNext() ? colors.primary : colors.muted },
+            styles.cta,
+            {
+              backgroundColor: canNext() ? colors.primary : colors.border,
+              opacity: canNext() ? 1 : 0.7,
+            },
           ]}
         >
           <Text
             style={[
-              styles.nextButtonText,
-              {
-                color: canNext()
-                  ? colors.primaryForeground
-                  : colors.mutedForeground,
-              },
+              styles.ctaText,
+              { color: canNext() ? "#FFFFFF" : colors.mutedForeground },
             ]}
           >
             {step === totalSteps - 1 ? "Create my profile" : "Continue"}
@@ -385,9 +391,7 @@ export default function OnboardingScreen() {
           <Feather
             name="arrow-right"
             size={18}
-            color={
-              canNext() ? colors.primaryForeground : colors.mutedForeground
-            }
+            color={canNext() ? "#FFFFFF" : colors.mutedForeground}
           />
         </Pressable>
       </ScrollView>
@@ -397,110 +401,126 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 24 },
-  header: { marginBottom: 32 },
-  wordmark: {
-    fontSize: 28,
-    fontFamily: "Nunito_700Bold",
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 14,
-    fontFamily: "Nunito_400Regular",
-    marginTop: 4,
-  },
-  progressRow: {
-    flexDirection: "row",
-    gap: 6,
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  progressDot: { height: 4, borderRadius: 2 },
-  stepLabel: {
-    fontSize: 12,
-    fontFamily: "Nunito_500Medium",
-    marginBottom: 28,
-  },
-  stepContent: { gap: 12, marginBottom: 32 },
-  stepTitle: {
-    fontSize: 24,
-    fontFamily: "Nunito_700Bold",
-    marginBottom: 4,
-    letterSpacing: -0.3,
-  },
-  stepDesc: {
-    fontSize: 14,
-    fontFamily: "Nunito_400Regular",
-    lineHeight: 20,
-    marginBottom: 4,
-  },
-  sectionLabel: {
-    fontSize: 13,
-    fontFamily: "Nunito_600SemiBold",
-    marginBottom: 4,
-  },
-  input: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 16,
-    fontFamily: "Nunito_400Regular",
-  },
-  textArea: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    fontSize: 15,
-    fontFamily: "Nunito_400Regular",
-    minHeight: 120,
-  },
-  optionCard: {
-    borderWidth: 1.5,
-    borderRadius: 14,
-    padding: 16,
-  },
-  optionRow: {
-    borderWidth: 1.5,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+
+  topBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    marginBottom: 20,
   },
-  optionLabel: {
+  backBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
+  wordmark: { fontSize: 20, fontFamily: "Nunito_700Bold", letterSpacing: -0.3 },
+  stepCounter: { fontSize: 13, fontFamily: "Nunito_500Medium" },
+
+  trackWrap: { height: 3, borderRadius: 2, marginBottom: 24, overflow: "hidden" },
+  trackFill: { height: "100%", borderRadius: 2 },
+
+  stepLabel: {
+    fontSize: 11,
+    fontFamily: "Nunito_700Bold",
+    letterSpacing: 1.2,
+    marginBottom: 16,
+  },
+
+  stepContent: { gap: 10, marginBottom: 32 },
+
+  heading: {
+    fontSize: 26,
+    fontFamily: "Nunito_700Bold",
+    letterSpacing: -0.4,
+    lineHeight: 32,
+    marginBottom: 4,
+  },
+  subheading: {
     fontSize: 15,
-    fontFamily: "Nunito_600SemiBold",
-  },
-  optionDesc: {
-    fontSize: 13,
     fontFamily: "Nunito_400Regular",
-    marginTop: 3,
+    lineHeight: 22,
+    marginBottom: 8,
+  },
+
+  // Form fields
+  fieldWrap: { gap: 6 },
+  fieldLabel: { fontSize: 12, fontFamily: "Nunito_600SemiBold", letterSpacing: 0.3 },
+  input: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    fontSize: 16,
+    fontFamily: "Nunito_400Regular",
+  },
+
+  // Intent cards
+  intentCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    borderWidth: 1.5,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  intentEmoji: { fontSize: 22 },
+  intentLabel: { fontSize: 16, fontFamily: "Nunito_700Bold" },
+  intentDesc: { fontSize: 13, fontFamily: "Nunito_400Regular", marginTop: 1 },
+
+  // Row options (timeline, relocate)
+  groupLabel: {
+    fontSize: 11,
+    fontFamily: "Nunito_700Bold",
+    letterSpacing: 1,
+    marginBottom: 6,
+  },
+  rowOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderWidth: 1.5,
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  rowOptionLabel: { fontSize: 15, fontFamily: "Nunito_600SemiBold" },
+
+  // Bio
+  textArea: {
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    fontSize: 15,
+    fontFamily: "Nunito_400Regular",
+    minHeight: 140,
+    lineHeight: 22,
   },
   trustNote: {
     flexDirection: "row",
-    gap: 8,
-    padding: 12,
+    gap: 10,
+    padding: 14,
     borderRadius: 10,
+    borderWidth: 1,
     alignItems: "flex-start",
   },
   trustText: {
     fontSize: 13,
     fontFamily: "Nunito_400Regular",
     flex: 1,
-    lineHeight: 18,
+    lineHeight: 19,
   },
-  nextButton: {
+
+  // CTA
+  cta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    paddingVertical: 16,
+    gap: 10,
+    paddingVertical: 17,
     borderRadius: 14,
+    shadowColor: "#C4526A",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 12,
+    elevation: 4,
   },
-  nextButtonText: {
-    fontSize: 16,
-    fontFamily: "Nunito_600SemiBold",
-  },
+  ctaText: { fontSize: 16, fontFamily: "Nunito_700Bold" },
 });
