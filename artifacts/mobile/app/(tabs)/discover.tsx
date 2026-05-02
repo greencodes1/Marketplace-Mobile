@@ -256,7 +256,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
 }
 
 // ─────────────────────────────────────────────
-//  Feed card
+//  Feed card — bulletproof swipe implementation
 // ─────────────────────────────────────────────
 interface FeedCardProps {
   profile: MockProfile;
@@ -270,53 +270,139 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
   const pan = useRef(new Animated.Value(0)).current;
   const touchStartRef = useRef({ x: 0, y: 0, t: 0 });
 
+  // FIX 1 — Callback refs: PanResponder is created once but these always
+  // point to the latest props, eliminating the stale-closure bug entirely.
+  const onLikeRef = useRef(onLike);
+  const onPassRef = useRef(onPass);
+  const onPressRef = useRef(onPress);
+  useEffect(() => { onLikeRef.current = onLike; }, [onLike]);
+  useEffect(() => { onPassRef.current = onPass; }, [onPass]);
+  useEffect(() => { onPressRef.current = onPress; }, [onPress]);
+
+  // FIX 2 — Animation lock: prevents the button tap and the gesture from
+  // both firing the same callback, and blocks new gestures mid-animation.
+  const isAnimatingRef = useRef(false);
+
+  // FIX 3 — Cleanup on unmount: stops any in-flight animation so it can't
+  // call setState on an unmounted card.
+  useEffect(() => {
+    return () => {
+      pan.stopAnimation();
+    };
+  }, [pan]);
+
+  // Shared spring-back used by both release and terminate handlers.
+  const springBack = useRef(() => {
+    Animated.spring(pan, {
+      toValue: 0,
+      useNativeDriver: false,
+      friction: 7,
+      tension: 85,
+    }).start(() => {
+      isAnimatingRef.current = false;
+    });
+  }).current;
+
+  // Shared outward-swipe logic called from both gesture and buttons.
+  const commitLike = useRef(() => {
+    if (isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    Animated.timing(pan, {
+      toValue: SW * 1.5,
+      duration: 200,
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (finished) {
+        onLikeRef.current();
+      } else {
+        // Interrupted (e.g. fast unmount) — reset cleanly.
+        pan.setValue(0);
+        isAnimatingRef.current = false;
+      }
+    });
+  }).current;
+
+  const commitPass = useRef(() => {
+    if (isAnimatingRef.current) return;
+    isAnimatingRef.current = true;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    Animated.timing(pan, {
+      toValue: -SW * 1.5,
+      duration: 200,
+      useNativeDriver: false,
+    }).start(({ finished }) => {
+      if (finished) {
+        onPassRef.current();
+      } else {
+        pan.setValue(0);
+        isAnimatingRef.current = false;
+      }
+    });
+  }).current;
+
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => false,
-      onMoveShouldSetPanResponder: (_, g) =>
-        Math.abs(g.dx) > Math.abs(g.dy) * 1.3 && Math.abs(g.dx) > 12,
+
+      // Only capture clearly horizontal moves; never block vertical scroll.
+      onMoveShouldSetPanResponder: (_, g) => {
+        if (isAnimatingRef.current) return false;
+        return Math.abs(g.dx) > Math.abs(g.dy) * 1.5 && Math.abs(g.dx) > 10;
+      },
+
       onPanResponderGrant: (e) => {
+        // Stop any spring-back already in progress before starting new drag.
+        pan.stopAnimation();
+        isAnimatingRef.current = false;
         touchStartRef.current = {
           x: e.nativeEvent.pageX,
           y: e.nativeEvent.pageY,
           t: Date.now(),
         };
       },
+
       onPanResponderMove: Animated.event([null, { dx: pan }], {
         useNativeDriver: false,
       }),
+
       onPanResponderRelease: (_, g) => {
+        if (isAnimatingRef.current) return;
+
         const elapsed = Date.now() - touchStartRef.current.t;
-        const isTap =
-          Math.abs(g.dx) < 8 && Math.abs(g.dy) < 8 && elapsed < 260;
+        // Tight tap window: tiny movement, short time.
+        const isTap = Math.abs(g.dx) < 6 && Math.abs(g.dy) < 6 && elapsed < 220;
 
         if (isTap) {
           pan.setValue(0);
-          onPress();
+          onPressRef.current();
           return;
         }
 
-        if (g.dx > SWIPE_THRESHOLD) {
-          Animated.timing(pan, {
-            toValue: SW * 1.3,
-            duration: 190,
-            useNativeDriver: false,
-          }).start(onLike);
-        } else if (g.dx < -SWIPE_THRESHOLD) {
-          Animated.timing(pan, {
-            toValue: -SW * 1.3,
-            duration: 190,
-            useNativeDriver: false,
-          }).start(onPass);
+        // FIX 4 — Velocity threshold: a fast flick registers even if the
+        // finger didn't travel the full SWIPE_THRESHOLD distance.
+        const isFlickRight = g.vx > 0.6 && g.dx > 30;
+        const isFlickLeft  = g.vx < -0.6 && g.dx < -30;
+
+        if (g.dx > SWIPE_THRESHOLD || isFlickRight) {
+          commitLike();
+        } else if (g.dx < -SWIPE_THRESHOLD || isFlickLeft) {
+          commitPass();
         } else {
-          Animated.spring(pan, {
-            toValue: 0,
-            useNativeDriver: false,
-            friction: 6,
-            tension: 80,
-          }).start();
+          springBack();
         }
       },
+
+      // FIX 5 — Terminate handler: if the ScrollView or another responder
+      // steals the gesture mid-swipe, snap the card back instead of freezing.
+      onPanResponderTerminate: () => {
+        if (!isAnimatingRef.current) {
+          springBack();
+        }
+      },
+
+      // Don't yield the gesture once we've claimed it.
+      onPanResponderTerminationRequest: () => false,
     })
   ).current;
 
@@ -409,12 +495,7 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
           <Pressable
             onPress={(e) => {
               e.stopPropagation?.();
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              Animated.timing(pan, {
-                toValue: SW * 1.3,
-                duration: 190,
-                useNativeDriver: false,
-              }).start(onLike);
+              commitLike();
             }}
             style={[styles.actionBtn, { backgroundColor: "#FDEEF1" }]}
           >
