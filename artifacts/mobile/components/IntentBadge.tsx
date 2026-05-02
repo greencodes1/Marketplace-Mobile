@@ -15,10 +15,10 @@ const LABELS: Record<Intent, string> = {
 };
 
 const COLORS: Record<Intent, { bg: string; text: string }> = {
-  marriage: { bg: "#FFF0EB", text: "#C4562F" },
+  marriage: { bg: "#FDEEF1", text: "#C4526A" },
   "long-term": { bg: "#EBF4F0", text: "#276749" },
   dating: { bg: "#EBF0FF", text: "#3355CC" },
-  friendship: { bg: "#FFF8EB", text: "#B7791F" },
+  friendship: { bg: "#FFF3F6", text: "#A0486A" },
 };
 
 export function IntentBadge({ intent }: Props) {

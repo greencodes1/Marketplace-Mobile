@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: 2,
-    borderColor: "#FBF8F4",
+    borderColor: "#FFF6F7",
   },
   rowContent: { flex: 1, gap: 4 },
   rowTop: {

@@ -19,10 +19,10 @@ import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
 const TIER_COLORS: Record<string, string> = {
-  free: "#9B7B68",
+  free: "#A0637A",
   basic: "#2B6CB0",
   plus: "#6B46C1",
-  premium: "#C4562F",
+  premium: "#C4526A",
 };
 
 const TIER_LABELS: Record<string, string> = {
@@ -368,7 +368,7 @@ export default function ProfileScreen() {
                   backgroundColor:
                     user.verificationLevel !== "basic"
                       ? "#E6F4EA"
-                      : "#FFF0EB",
+                      : "#FDEEF1",
                 },
               ]}
             >
@@ -504,7 +504,7 @@ export default function ProfileScreen() {
                 styles.tierDot,
                 {
                   backgroundColor:
-                    TIER_COLORS[user.subscriptionTier] || "#9B7B68",
+                    TIER_COLORS[user.subscriptionTier] || "#A0637A",
                 },
               ]}
             />

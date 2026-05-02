@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#1A0800"
+      "backgroundColor": "#FFF6F7"
     },
     "ios": {
       "supportsTablet": false

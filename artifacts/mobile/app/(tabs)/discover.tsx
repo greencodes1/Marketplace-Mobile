@@ -156,7 +156,7 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
           </Animated.View>
 
           {/* Mock card content */}
-          <View style={[styles.mockCardLeft, { backgroundColor: "#6B4226" }]}>
+          <View style={[styles.mockCardLeft, { backgroundColor: "#A03060" }]}>
             <View style={styles.mockAvatar}>
               <Text style={styles.mockAvatarText}>AM</Text>
             </View>
@@ -172,9 +172,9 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
               Software Engineer
             </Text>
             <View
-              style={[styles.mockBadge, { backgroundColor: "#FFF0EB" }]}
+              style={[styles.mockBadge, { backgroundColor: "#FDEEF1" }]}
             >
-              <Text style={{ fontSize: 10, color: "#C4562F", fontFamily: "Inter_600SemiBold" }}>
+              <Text style={{ fontSize: 10, color: "#C4526A", fontFamily: "Inter_600SemiBold" }}>
                 Marriage
               </Text>
             </View>
@@ -202,9 +202,9 @@ function SwipeTutorialOverlay({ onDismiss }: { onDismiss: () => void }) {
           </Text>
           <View style={styles.tutorialRows}>
             <View style={styles.tutorialRow}>
-              <View style={[styles.tutorialDot, { backgroundColor: "#C4562F" }]} />
+              <View style={[styles.tutorialDot, { backgroundColor: "#C4526A" }]} />
               <Text style={[styles.tutorialRowText, { color: colors.mutedForeground }]}>
-                <Text style={{ color: "#C4562F", fontFamily: "Inter_600SemiBold" }}>
+                <Text style={{ color: "#C4526A", fontFamily: "Inter_600SemiBold" }}>
                   Swipe right{" "}
                 </Text>
                 to like — completely free
@@ -416,10 +416,10 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
                 useNativeDriver: false,
               }).start(onLike);
             }}
-            style={[styles.actionBtn, { backgroundColor: "#FFF0EB" }]}
+            style={[styles.actionBtn, { backgroundColor: "#FDEEF1" }]}
           >
-            <Feather name="heart" size={13} color="#C4562F" />
-            <Text style={[styles.actionBtnText, { color: "#C4562F" }]}>Like</Text>
+            <Feather name="heart" size={13} color="#C4526A" />
+            <Text style={[styles.actionBtnText, { color: "#C4526A" }]}>Like</Text>
           </Pressable>
           <Pressable
             onPress={(e) => {
@@ -441,11 +441,11 @@ function FeedCard({ profile, onLike, onPass, onPress }: FeedCardProps) {
         pointerEvents="none"
         style={[
           styles.swipeOverlay,
-          { backgroundColor: "rgba(196,86,47,0.1)", opacity: likeOpacity },
+          { backgroundColor: "rgba(196,82,106,0.1)", opacity: likeOpacity },
         ]}
       >
-        <View style={[styles.swipeLabelBox, { borderColor: "#C4562F" }]}>
-          <Text style={[styles.swipeLabelText, { color: "#C4562F" }]}>LIKE</Text>
+        <View style={[styles.swipeLabelBox, { borderColor: "#C4526A" }]}>
+          <Text style={[styles.swipeLabelText, { color: "#C4526A" }]}>LIKE</Text>
         </View>
       </Animated.View>
       <Animated.View
@@ -530,9 +530,9 @@ export default function DiscoverScreen() {
         </View>
         <View style={styles.headerRight}>
           {likedSet.size > 0 && (
-            <View style={[styles.likedPill, { backgroundColor: "#FFF0EB" }]}>
-              <Feather name="heart" size={11} color="#C4562F" />
-              <Text style={[styles.likedPillText, { color: "#C4562F" }]}>
+            <View style={[styles.likedPill, { backgroundColor: "#FDEEF1" }]}>
+              <Feather name="heart" size={11} color="#C4526A" />
+              <Text style={[styles.likedPillText, { color: "#C4526A" }]}>
                 {likedSet.size}
               </Text>
             </View>
@@ -908,7 +908,7 @@ const styles = StyleSheet.create({
   mockLabelTextLike: {
     fontSize: 13,
     fontFamily: "Inter_700Bold",
-    color: "#C4562F",
+    color: "#C4526A",
     letterSpacing: 1.5,
     transform: [{ rotate: "12deg" }],
   },

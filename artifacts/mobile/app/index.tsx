@@ -7,7 +7,7 @@ export default function Index() {
   const { user, isLoaded } = useApp();
 
   if (!isLoaded) {
-    return <View style={{ flex: 1, backgroundColor: "#FBF8F4" }} />;
+    return <View style={{ flex: 1, backgroundColor: "#FFF6F7" }} />;
   }
 
   if (!user.isOnboarded) {
