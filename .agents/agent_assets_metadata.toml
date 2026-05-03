@@ -23,3 +23,9 @@ id = "o-8_ckpJdzWoyrNv05pQe"
 uri = "file://corridor-src.tar.gz"
 type = "unspecified"
 title = "Corridor App — Source Code (1.6 MB)"
+
+[[outputs]]
+id = "QYlC3eaN-iSvmlf0rg4Fl"
+uri = "file://corridor-src-v2.tar.gz"
+type = "unspecified"
+title = "Corridor App — Updated Source Code (1.6 MB)"
